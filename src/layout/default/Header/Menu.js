@@ -370,6 +370,10 @@ function Menu() {
     TargetSetting_Allocate_Reeling_Wise_Scheme_Target: false,
     TargetSetting_Allocate_User_Hierarchy_Mapping: false,
     TargetSetting_Allocate_Direct_And_All_Reportee_Details: false,
+    TargetSetting_Allocate_Target_Freeze: false,
+    TargetSetting_Allocate_Target_Distribution: false,
+    TargetSetting_Allocate_Mgnrega_Nmr: false,
+    TargetSetting_Allocate_Mgnrega_Progress: false,
 
 
     TargetSetting_Achievement: false,
@@ -4053,6 +4057,31 @@ function Menu() {
                       <MenuItemLink
                         text={t("Reeling TSC Wise Scheme Target Setting")}
                         to="/seriui/reeling-tsc-wise-scheme-target-setting"
+                      />
+                    </MenuItem>
+                  ) : null}
+
+                  {showMenu.TargetSetting_Allocate_Target_Freeze ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("Target Freeze & Change History")}
+                        to="/seriui/target-freeze"
+                      />
+                    </MenuItem>
+                  ) : null}
+                  {showMenu.TargetSetting_Allocate_Target_Distribution ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("Target Distribution Method")}
+                        to="/seriui/target-distribution"
+                      />
+                    </MenuItem>
+                  ) : null}
+                  {showMenu.TargetSetting_Allocate_Mgnrega_Nmr ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("MGNREGA NMR")}
+                        to="/seriui/mgnrega-nmr"
                       />
                     </MenuItem>
                   ) : null}
