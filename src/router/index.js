@@ -1016,6 +1016,9 @@ import SchemeAchievement from "../pages/new-target-setting/achievement/SchemeAch
 import PhysicalAchievement from "../pages/new-target-setting/achievement/PhysicalAchivement";
 import GrainageAchievement from "../pages/new-target-setting/achievement/GrainageAchievement";
 import TargetSettingDashboard from "../pages/new-target-setting/target-dashboard/TargetSettingDashboard";
+import TargetFreeze from "../pages/new-target-setting/target-control/TargetFreeze";
+import TargetDistribution from "../pages/new-target-setting/target-control/TargetDistribution";
+import MgnregaNmr from "../pages/new-target-setting/target-control/MgnregaNmr";
 import MaintenanceofLineRecordsforEachRaceForGrainage from "../pages/seed-and-dfl-managment/MaintenanceOfLineRecordForEachRaceForGrainage";
 import MaintenanceOfLineRecordsForEachRaceForGrainageEdit from "../pages/seed-and-dfl-managment/MaintenanceOfLineRecordsForEachRaceForGrainageEdit";
 import MaintenanceofLineRecordsforEachRaceForGrainageList from "../pages/seed-and-dfl-managment/MaintenanceOfLineRecordsForEachRaceForGrainageList";
@@ -4467,6 +4470,10 @@ function Router() {
               path="tsc-mulberry-targets-new"
               element={<NewTscMulberryTarget />}
             />
+
+            <Route path="target-freeze" element={<TargetFreeze />} />
+            <Route path="target-distribution" element={<TargetDistribution />} />
+            <Route path="mgnrega-nmr" element={<MgnregaNmr />} />
 
             <Route
               path="si-sd-mulberry-target-new"
