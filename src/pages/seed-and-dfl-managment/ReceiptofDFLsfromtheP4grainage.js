@@ -13,6 +13,7 @@ import api from "../../services/auth/api";
 import DatePicker from "react-datepicker";
 import { Icon } from "../../components";
 import { useTranslation } from "react-i18next";
+import { PebrineReceivedAlertsNotice } from "./PebrineAlerts";
 
 const baseURLSeedDfl = process.env.REACT_APP_API_BASE_URL_SEED_DFL;
 const baseURL2 = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
@@ -135,19 +136,52 @@ function ReceiptofDFLsfromtheP4grainage() {
     });
   };
 
+  // SD-008: local yyyy-MM-dd for today (used as default and max for the received date)
+  const todayString = () => {
+    const d = new Date();
+    return (
+      d.getFullYear() +
+      "-" +
+      (d.getMonth() + 1).toString().padStart(2, "0") +
+      "-" +
+      d.getDate().toString().padStart(2, "0")
+    );
+  };
+
   const acceptConfirm = (_sodId, status) => {
     Swal.fire({
       title: "Are you sure?",
-      text: "It will Accept!",
       icon: "warning",
+      // the installed sweetalert2 (11.7.x) has no input: "date", so the date box is drawn here
+      html:
+        '<div>It will Accept! Enter the date the DFLs were actually received.</div>' +
+        '<label for="actual-received-date" style="display:block;margin-top:14px;font-weight:600">Actual Received Date</label>' +
+        `<input id="actual-received-date" type="date" class="swal2-input" style="display:flex;margin:8px auto 0" value="${todayString()}" max="${todayString()}" />`,
+      preConfirm: () => {
+        const value = document.getElementById("actual-received-date").value;
+        if (!value) {
+          Swal.showValidationMessage("Actual Received Date is required");
+          return false;
+        }
+        if (value > todayString()) {
+          Swal.showValidationMessage("Received date cannot be a future date");
+          return false;
+        }
+        return value;
+      },
       showCancelButton: true,
       confirmButtonText: "Yes, Accept it!",
     }).then((result) => {
-      if (result.value) {
-        console.log("hello");
+      if (result.isConfirmed) {
         const response = api
-          .get(baseURLSeedDfl + `ReceiptOfDflsFromP4GrainageLinesController/accept-reject-dfls/${_sodId}/${status}`)
+          .get(baseURLSeedDfl + `ReceiptOfDflsFromP4GrainageLinesController/accept-reject-dfls/${_sodId}/${status}`, {
+            params: { receivedDate: result.value },
+          })
           .then((response) => {
+            if (response?.data?.error) {
+              Swal.fire("Not accepted", response.data.message || "Something went wrong!", "error");
+              return;
+            }
             // deleteConfirm(_id);
             // getList();
             Swal.fire(
@@ -491,6 +525,7 @@ function ReceiptofDFLsfromtheP4grainage() {
       </Block.Head>
 
       <Block className="mt-n4 sh-list-wrap">
+        <PebrineReceivedAlertsNotice />
         <Card className="sh-list-card">
           <div className="sh-table-wrap">
             <DataTable

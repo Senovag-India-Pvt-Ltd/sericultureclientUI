@@ -15,6 +15,7 @@ import DatePicker from "react-datepicker";
 import SearchableSelect from "../../components/SearchableSelect/SearchableSelect";
 import { Icon } from "../../components";
 import { useTranslation } from "react-i18next";
+import { PebrineBlockedLotsNotice } from "./PebrineAlerts";
 
 const baseURL2 = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURL = process.env.REACT_APP_API_BASE_URL_GARDEN_MANAGEMENT;
@@ -40,6 +41,7 @@ function SaleDisposalofDFLseggs() {
     remainingDfls: "",
     dflsType: "",
     tsc:  "",
+    expectedDeliveryDate: "",
     externalUnitId: "",
   });
 
@@ -204,6 +206,8 @@ function SaleDisposalofDFLseggs() {
       releaseDate: formattedReleaseDate,
       dateOfDisposal: formattedDateOfDisposal,
       expectedDateOfHatching: formattedExpectedDateOfHatching,
+      expectedDeliveryDate:
+        data.userType === "farm" ? formatDate(data.expectedDeliveryDate) : "",
     };
 
     // Check if userType is 'discard'
@@ -233,6 +237,7 @@ function SaleDisposalofDFLseggs() {
               remainingDfls: "",
               dflsType: "",
               tsc:  "",
+              expectedDeliveryDate: "",
               externalUnitId: "",
             });
             setValidated(false);
@@ -275,6 +280,7 @@ function SaleDisposalofDFLseggs() {
               remainingDfls: "",
               dflsType: "",
               tsc:  "",
+              expectedDeliveryDate: "",
               externalUnitId: "",
             });
             setValidated(false);
@@ -314,6 +320,7 @@ function SaleDisposalofDFLseggs() {
       remainingDfls: "",
       dflsType: "",
       tsc:  "",
+      expectedDeliveryDate: "",
       externalUnitId: "",
     });
     setValidated(false);
@@ -562,6 +569,7 @@ function SaleDisposalofDFLseggs() {
       </Block.Head>
 
       <Block className="mt-n4 sh-form-wrap">
+        <PebrineBlockedLotsNotice />
         {/* <Form action="#"> */}
         <Card className="sh-section-card">
           <Card.Body>
@@ -1282,6 +1290,33 @@ function SaleDisposalofDFLseggs() {
                         </div>
                       </Form.Group>
                     </Col>
+
+                    {/* SD-008: when the DFLs should reach the receiving farm */}
+                    {data.userType === "farm" ? (
+                      <Col lg="2">
+                        <Form.Group className="form-group mt-n4">
+                          <Form.Label htmlFor="sordfl">
+                            {t("Expected Delivery Date")}<span className="text-danger">*</span>
+                          </Form.Label>
+                          <div className="form-control-wrap">
+                            <DatePicker
+                              selected={data.expectedDeliveryDate}
+                              onChange={(date) =>
+                                handleDateChange(date, "expectedDeliveryDate")
+                              }
+                              minDate={data.dateOfDisposal || null}
+                              peekNextMonth
+                              showMonthDropdown
+                              showYearDropdown
+                              dropdownMode="select"
+                              dateFormat="dd/MM/yyyy"
+                              className="form-control"
+                              required
+                            />
+                          </div>
+                        </Form.Group>
+                      </Col>
+                    ) : null}
                   </Row>
                 </Card.Body>
               </Card>

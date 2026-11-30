@@ -163,8 +163,25 @@ function SaleDisposalofDFLseggsEdit() {
     //   expectedDateOfHatching: formattedExpectedDateOfHatching,
     // };
       // event.stopPropagation();
+      // SD-008: send the expected delivery date as a plain local yyyy-MM-dd date
+      const toLocalDateString = (value) => {
+        if (!value) return null;
+        if (!(value instanceof Date)) return value;
+        return (
+          value.getFullYear() +
+          "-" +
+          (value.getMonth() + 1).toString().padStart(2, "0") +
+          "-" +
+          value.getDate().toString().padStart(2, "0")
+        );
+      };
+      const payload = {
+        ...data,
+        expectedDeliveryDate:
+          data.userType === "farm" ? toLocalDateString(data.expectedDeliveryDate) : null,
+      };
       api
-        .post(baseURLSeedDfl + `sale-disposal-of-egg/update-info`, data)
+        .post(baseURLSeedDfl + `sale-disposal-of-egg/update-info`, payload)
         .then((response) => {
           if (response.data.error) {
             updateError(response.data.message);
@@ -1111,6 +1128,46 @@ function SaleDisposalofDFLseggsEdit() {
                         </div>
                       </Form.Group>
                     </Col>
+
+                    {/* SD-008: when the DFLs should reach the receiving farm */}
+                    {data.userType === "farm" ? (
+                      <Col lg="2">
+                        <Form.Group className="form-group mt-n4">
+                          <Form.Label htmlFor="sordfl">
+                            {t("Expected Delivery Date")}<span className="text-danger">*</span>
+                          </Form.Label>
+                          <div className="form-control-wrap">
+                            <DatePicker
+                              selected={
+                                data.expectedDeliveryDate instanceof Date
+                                  ? data.expectedDeliveryDate
+                                  : typeof data.expectedDeliveryDate === "string" &&
+                                    /^\d{4}-\d{2}-\d{2}$/.test(data.expectedDeliveryDate)
+                                  ? new Date(
+                                      Number(data.expectedDeliveryDate.slice(0, 4)),
+                                      Number(data.expectedDeliveryDate.slice(5, 7)) - 1,
+                                      Number(data.expectedDeliveryDate.slice(8, 10))
+                                    )
+                                  : null
+                              }
+                              onChange={(date) =>
+                                handleDateChange(date, "expectedDeliveryDate")
+                              }
+                              minDate={
+                                data.dateOfDisposal ? new Date(data.dateOfDisposal) : null
+                              }
+                              peekNextMonth
+                              showMonthDropdown
+                              showYearDropdown
+                              dropdownMode="select"
+                              dateFormat="dd/MM/yyyy"
+                              className="form-control"
+                              required
+                            />
+                          </div>
+                        </Form.Group>
+                      </Col>
+                    ) : null}
                   </Row>
                 </Card.Body>
               </Card>

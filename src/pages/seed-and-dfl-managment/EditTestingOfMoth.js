@@ -10,6 +10,7 @@ import api from "../../services/auth/api";
 import DatePicker from "react-datepicker";
 import { Icon } from "../../components";
 import { useTranslation } from "react-i18next";
+import { PEBRINE_POSITIVE, showPebrinePositiveAlert } from "./PebrineAlerts";
 
 // const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURLSeedDfl = process.env.REACT_APP_API_BASE_URL_SEED_DFL;
@@ -50,7 +51,11 @@ function EditTestingOfMoth() {
           if (response.data.error) {
             updateError(response.data.message);
           } else {
-            updateSuccess();
+            if (data.pebrineFreeStatusOfPupaAndMoth === PEBRINE_POSITIVE) {
+              showPebrinePositiveAlert(t, data.lotNumber);
+            } else {
+              updateSuccess();
+            }
             setData({
                 lotNumber: "",
                 pebrineFreeStatusOfPupaAndMoth: "",
