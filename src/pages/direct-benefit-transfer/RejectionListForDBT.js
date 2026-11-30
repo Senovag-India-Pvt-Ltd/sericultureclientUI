@@ -338,17 +338,8 @@ const handlePush = (id) => {
     const getCheckFileDetails = (applicationFormIds) => {
   const recordData = listData[0];
 
-  let pushType = "R"; // default
-
-  const hasAckFailed = listData.some(
-    (item) =>
-      applicationFormIds.includes(item.scApplicationFormId) &&
-      item.applicationStatus === "ACKNOWLEDGEMENT FAILED"
-  );
-
-  if (hasAckFailed) {
-    pushType = "P";
-  }
+  // the server decides P or R per application (see the Re-push As column)
+  const pushType = "P";
 
   api
     .post(baseURLDBT + `service/checkXmlFileDetailsForMultiple`, {
@@ -832,14 +823,9 @@ const [isSaving, setIsSaving] = useState(false);
   const handleSaveFromModal = (id) => {
   setIsSaving(true);
 
-  // Khajane (K) mode: the server decides P or R. Bank (B) mode: existing rule below.
-  const selectedRecord = listData.find(
-    (list) => list.scApplicationFormId === id
-  );
-  let pushType = "R"; // default
-  if (selectedRecord?.applicationStatus === "ACKNOWLEDGEMENT FAILED") {
-    pushType = "P";
-  }
+  // The server decides: Khajane (K2) failure R, other DBT failure R,
+  // "Failed Payment" / Acknowledgement Failed P.
+  const pushType = repushTypes[id]?.pushType || "P";
 
   const pushdata = {
     applicationList: [id],
@@ -905,15 +891,17 @@ const [isSaving, setIsSaving] = useState(false);
   }
   setValidated(true);
 
-  // One file per group. Khajane (K) mode: P (failed before Khajane) and R per
-  // Khajane sanction order. Bank (B) mode: pushed as before (R).
+  // One file per group: payment mode (K / B) + push type, and for Khajane (K2)
+  // failures one file per K2 sanction order. R = Khajane failure or DBT failure,
+  // P = "Failed Payment" / Acknowledgement Failed.
   const groups = {};
   applicationIds.forEach((id) => {
     const type = repushTypes[id];
-    const key =
-      type?.paymentMode === "K"
-        ? type.pushType === "R" ? `R:${type.k2SanctionOrderNo}` : "P"
-        : "B";
+    const key = [
+      type?.paymentMode || "B",
+      type?.pushType || "P",
+      type?.failedIn === "KHAJANE" ? type.k2SanctionOrderNo : "",
+    ].join(":");
     (groups[key] = groups[key] || []).push(id);
   });
 
@@ -926,7 +914,7 @@ const [isSaving, setIsSaving] = useState(false);
         {
           applicationList: ids,
           paymentMode: "P",
-          pushType: key === "P" ? "P" : "R", // B group: "R" as before
+          pushType: key.split(":")[1], // the server re-checks P / R
           userMasterId: localStorage.getItem("userMasterId"),
           ddoCode: reportingOfficerDdoCode,
         }
@@ -1645,14 +1633,20 @@ const getFinancialDefaultDetails = () => {
       cell: (row) => {
         const type = repushTypes[row.scApplicationFormId];
         if (!type) return <span>-</span>;
-        if (type.paymentMode !== "K") return <span>{t("Bank")}</span>;
+        if (type.failedIn === "KHAJANE") {
+          return (
+            <span title={t("Failed in Khajane - re-push with the K2 sanction order number")}>
+              <b style={{ color: "#b45309" }}>R</b> {t("K2 Order")} {type.k2SanctionOrderNo}
+            </span>
+          );
+        }
         return type.pushType === "R" ? (
-          <span title={t("Failed in Khajane - re-push with the K2 sanction order number")}>
-            <b style={{ color: "#b45309" }}>R</b> {t("K2 Order")} {type.k2SanctionOrderNo}
+          <span title={t("Failed in DBT - re-push")}>
+            <b style={{ color: "#b45309" }}>R</b> {t("DBT Failure")}
           </span>
         ) : (
-          <span title={t("Failed before Khajane - pushed again as a fresh push")}>
-            <b style={{ color: "#1e67a8" }}>P</b> {t("Fresh push")}
+          <span title={t("Failed Payment / Acknowledgement Failed - pushed again")}>
+            <b style={{ color: "#1e67a8" }}>P</b> {t("Push again")}
           </span>
         );
       },
