@@ -36,7 +36,7 @@ const landTitle = (l, t) =>
     l.villageName,
   ].filter(Boolean).join(" · ");
 const landArea = (l, t) => {
-  const parts = [];
+  const parts = []
   if (l.acre !== null && l.acre !== undefined) parts.push(`${l.acre} ${t("A")}`);
   if (l.gunta !== null && l.gunta !== undefined) parts.push(`${l.gunta} ${t("G")}`);
   return parts.join(" ");

@@ -224,6 +224,7 @@ function Menu() {
     Registration_Farmer_Without_FruitsId: false,
     Registration_Other_State_Farmer: false,
     Registration_Farmer_Agents: false,
+    Registration_Trader_Migration: false,
 
     Services: false,
     Services_Service_Application: false,
@@ -235,6 +236,9 @@ function Menu() {
     Services_Service_Download_Documents: false,
     Services_Service_Crop_Details_Seed_Market: false,
     Services_Service_Crop_Details_Commercial_Market: false,
+    Services_Expected_Cocoon_Sale: false,
+    Services_Farmer_Crop_History: false,
+    Services_Field_Tasks: false,
 
     // Services_Track_Mulberry_Status: false,
     // Services_Supply_of_Disinfection: false,
@@ -2574,6 +2578,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
+            {showMenu.Registration_Trader_Migration ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Trader Licence Migration")}
+                  to="/seriui/trader-license-migration"
+                />
+              </MenuItem>
+            ) : null}
             {showMenu.Registration_Nsso ? (
               <MenuItem>
                 <MenuItemLink
@@ -2660,6 +2672,30 @@ function Menu() {
                 <MenuItemLink
                   text={t("Incentive & Bonus Dashboard")}
                   to="/seriui/multiple-sanction-order-list"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Services_Expected_Cocoon_Sale ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Expected Cocoon Sale")}
+                  to="/seriui/expected-cocoon-sale"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Services_Farmer_Crop_History ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Farmer Crop History")}
+                  to="/seriui/farmer-crop-history"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Services_Field_Tasks ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Field Tasks")}
+                  to="/seriui/field-tasks"
                 />
               </MenuItem>
             ) : null}

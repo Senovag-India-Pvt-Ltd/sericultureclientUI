@@ -22,6 +22,8 @@ import {
 } from "../../../components";
 
 import Menu from "./Menu";
+import OverdueCocoonAlert from "./OverdueCocoonAlert";
+import MyTasksAlert from "./MyTasksAlert";
 
 import ToggleSidebar from "../Toggle/Sidebar";
 import ToggleNavbar from "../Toggle/Navbar";
@@ -517,6 +519,10 @@ function Header({ show, ...props }) {
                   </QuickNavItem>
                 */}
 
+                  {/* SV-003: overdue cocoon sale alert (only for permitted officers, only when something is overdue) */}
+                  <OverdueCocoonAlert />
+                  {/* SV-005: new field tasks assigned to the logged-in officer */}
+                  <MyTasksAlert />
 
                   <QuickNavItem>
                     <span

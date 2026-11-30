@@ -264,23 +264,22 @@ const generateFinalReport = async (selectedRows) => {
 // State to store allottted lots
 const [lotOptions, setLotOptions] = useState([]);
 
-// Fetch allotted lots from backend
+// Fetch allotted lots from backend (Automatic mode).
+// The farmer's weighed lots of that date from lot groupage in ANY market (not only the officer's own market), each
+// with its market, so the transaction details are read from the market where the farmer actually sold.
 const fetchLotOptions = () => {
   if (!data.transactionDate || !data.fruitsId) return;
 
   const formattedAuctionDate = formatAuctionDate(data.transactionDate);
 
   api
-    .post(baseURLMarket + `lotGroupage/getAllottedLotIds`, {
+    .post(baseURLMarket + `lotGroupage/getAllottedLotsForFarmerInAnyMarket`, {
       auctionDate: formattedAuctionDate,
-      marketId: localStorage.getItem("marketId"),
       fruitsId: data.fruitsId,
     })
     .then((response) => {
-      // Convert response to objects for dropdown
-      const options = (response.data.content || []).map((id) => ({
-        allottedLotId: id,
-      }));
+      // [{ allottedLotId, marketId, marketName }]
+      const options = (response.data.content || []).filter((l) => l && l.allottedLotId != null);
       setLotOptions(options);
     })
     .catch((err) => {
@@ -776,7 +775,7 @@ const [getIncentiveAndBonusData, setIncentiveAndBonusData] = useState([]);
 // SV-018: CRC sale / rearing record / market sale reconciliation of incentive and bonus claims
 const [reconciliation, setReconciliation] = useState(null);
 const [reconciliationRemarks, setReconciliationRemarks] = useState("");
-const isIncentiveOrBonusScheme = ["2", "3"].includes(String(getIncentiveAndBonusData[0]?.subSchemeType ?? ""));
+// (isIncentiveOrBonusScheme is defined after selectedBonusMode below - it depends on it)
 // SV-024: reeler silk incentive covers only eligible raw silk sales
 const [silkEligibility, setSilkEligibility] = useState(null);
 const isSilkIncentivePsf = getIncentiveAndBonusData?.[0]?.calculationBasedOn === "Silk Incentive-PSF";
@@ -876,7 +875,10 @@ const [armVillageListData, setArmVillageListData] = useState([]);
 //     });
 // };
 
-const [selectedBonusMode, setSelectedBonusMode] = useState(""); 
+const [selectedBonusMode, setSelectedBonusMode] = useState("");
+// SV-018 runs only in Automatic mode (transaction from the market lot groupage); Manual keeps its old process.
+const isIncentiveOrBonusScheme =
+  ["2", "3"].includes(String(getIncentiveAndBonusData[0]?.subSchemeType ?? "")) && selectedBonusMode === "Automatic";
 
 
 // Function to fetch incentive/bonus data
@@ -1058,14 +1060,20 @@ const getIncentiveAndBonusList = (scSchemeDetailsId, scSubSchemeDetailsId) => {
 const [farmerDetailsForIB, setFarmerDetailsForIB] = useState({});
 
 // Modified getLotDistributeResponseForInvoiceAndBonusScheme to include schemeType logic
-const getLotDistributeResponseForInvoiceAndBonusScheme = (lotId, schemeType) => {
+const getLotDistributeResponseForInvoiceAndBonusScheme = (lotId, schemeType, lotMarketId) => {
   const formattedAuctionDate = formatAuctionDate(data.transactionDate);
+  // Market where this lot was sold: the one passed in, else the selected lot's market, else the officer's market.
+  const marketForLot =
+    lotMarketId ||
+    lotOptions.find((l) => String(l.allottedLotId) === String(lotId))?.marketId ||
+    data.marketId ||
+    localStorage.getItem("marketId");
 
   api.post(
     baseURLMarket + `lotGroupage/getLotDistributeResponseForInvoiceAndBonusScheme`,
     {
       auctionDate: formattedAuctionDate,
-      marketId: localStorage.getItem("marketId"),
+      marketId: marketForLot,
       fruitsId: data.fruitsId,
       allottedLotId: lotId,
     }
@@ -5451,6 +5459,8 @@ const isUserValid = React.useMemo(() => {
       fruitsId: data.fruitsId,
       // SV-018: officer's justification when the CRC / field / market records do not match
       reconciliationRemarks: isIncentiveOrBonusScheme && reconciliation?.status === "DISCREPANCY" ? reconciliationRemarks.trim() : null,
+      // "Automatic" / "Manual": the backend runs the SV-018 check only for Automatic
+      incentiveMode: selectedBonusMode || null,
       payToVendor: equipment.payToVendor,
       headOfAccountId: data.scHeadAccountId,
       schemeId: data.scSchemeDetailsId,
@@ -10332,32 +10342,31 @@ const serviceApplicationStyles = `
                               <Form.Control
                                 as="select"
                                 name="lotNo"
-                                value={data.lotNo || ""}
-                                disabled={!data.transactionDate || !data.fruitsId} 
+                                value={data.lotNo && data.marketId ? `${data.marketId}:${data.lotNo}` : ""}
+                                disabled={!data.transactionDate || !data.fruitsId}
                                onChange={(e) => {
-                                const selectedLotId = e.target.value;
+                                // value = "marketId:allottedLotId" (the same lot number can exist in two markets)
+                                const [lotMarketId, selectedLotId] = e.target.value ? e.target.value.split(":") : ["", ""];
                                 setData((prev) => ({
                                   ...prev,
                                   lotNo: selectedLotId, // 🔥 only update lotNo (it is allottedLotId)
+                                  marketId: lotMarketId || prev.marketId, // market where the farmer sold this lot
                                 }));
 
-
-                                  // Fetch additional details for this lot if needed
-                                  fetchLotOptions(e);
                                   const selectedSubScheme = getIncentiveAndBonusData[0];
                                   const schemeType = selectedSubScheme?.subSchemeType;
 
                                   // ✅ Call only when we have auctionDate + fruitsId + allottedLotId
                                   if (selectedLotId && data.transactionDate && data.fruitsId && schemeType) {
-                                    getLotDistributeResponseForInvoiceAndBonusScheme(selectedLotId, schemeType);
+                                    getLotDistributeResponseForInvoiceAndBonusScheme(selectedLotId, schemeType, lotMarketId);
                                   }
                                 }}
                                 className="form-control"
                               >
-                                <option value="">{t("-- Select Lot --")}</option>
+                                <option value="">{lotOptions.length === 0 && data.transactionDate && data.fruitsId ? t("-- No lots on this date --") : t("-- Select Lot --")}</option>
                                 {lotOptions.map((lot) => (
-                                  <option key={lot.allottedLotId} value={lot.allottedLotId}>
-                                    {lot.allottedLotId}
+                                  <option key={`${lot.marketId}:${lot.allottedLotId}`} value={`${lot.marketId}:${lot.allottedLotId}`}>
+                                    {lot.allottedLotId}{lot.marketName ? ` - ${lot.marketName}` : ""}
                                   </option>
                                 ))}
                               </Form.Control>

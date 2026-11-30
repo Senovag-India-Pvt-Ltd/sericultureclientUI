@@ -93,6 +93,7 @@ import TransferReelerLicense from "../pages/stake-holder/reeler-license/Transfer
 import NewTraderLicense from "../pages/stake-holder/trader-license/NewTraderLicense";
 import NewTraderLicenseList from "../pages/stake-holder/trader-license/NewTraderLicenseList";
 import NewTraderLicenseView from "../pages/stake-holder/trader-license/NewTraderLicenseView";
+import TraderLicenseMigration from "../pages/stake-holder/trader-license/TraderLicenseMigration";
 import NewTraderLicenseEdit from "../pages/stake-holder/trader-license/NewTraderLicenseEdit";
 import ExternalUnitRegister from "../pages/stake-holder/external-units/ExternalUnitRegister";
 import ExternalUnitRegisterList from "../pages/stake-holder/external-units/ExternalUnitRegisterList";
@@ -109,6 +110,9 @@ import PreparationDcBills from "../pages/services-module/PreparationDcBills";
 import ProvidingChowkiIncentives from "../pages/services-module/ProvidingChowkiIncentives";
 import ProvidingReelersIncentives from "../pages/services-module/ProvidingReelersIncentives";
 import ProvidingReelersSubsidy from "../pages/services-module/ProvidingReelersSubsidy";
+import ExpectedCocoonSale from "../pages/services-module/ExpectedCocoonSale";
+import FarmerCropHistory from "../pages/services-module/FarmerCropHistory";
+import FieldTasks from "../pages/services-module/FieldTasks";
 import SubsidyPrograms from "../pages/services-module/SubsidyPrograms";
 
 // Seed and DFL Module
@@ -1578,6 +1582,7 @@ function Router() {
               path="issue-new-trader-license-edit/:id"
               element={<NewTraderLicenseEdit />}
             />
+            <Route path="trader-license-migration" element={<TraderLicenseMigration />} />
             <Route
               path="activate-external-unit"
               element={<ActivateExternalUnit />}
@@ -2013,6 +2018,9 @@ function Router() {
               path="providing-reeler-incentives"
               element={<ProvidingReelersIncentives />}
             />
+            <Route path="expected-cocoon-sale" element={<ExpectedCocoonSale />} />
+            <Route path="farmer-crop-history" element={<FarmerCropHistory />} />
+            <Route path="field-tasks" element={<FieldTasks />} />
             <Route
               path="providing-reeler-subsidy"
               element={<ProvidingReelersSubsidy />}
