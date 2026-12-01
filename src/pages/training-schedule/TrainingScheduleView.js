@@ -8,6 +8,7 @@ import api from "../../../src/services/auth/api";
 import { Icon, Select } from "../../components";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
+import TrainingOutcomeSection from "./TrainingOutcomeSection";
 
 const baseURL2 = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURL = process.env.REACT_APP_API_BASE_URL_TRAINING;
@@ -313,6 +314,8 @@ function TrainingScheduleView() {
               : ""}
           </Card.Body>
         </Card>
+
+        <TrainingOutcomeSection trScheduleId={id} startDate={trainingSchedule.trStartDate} />
       </Block>
     </Layout>
   );

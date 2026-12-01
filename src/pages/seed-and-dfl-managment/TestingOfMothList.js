@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon, Select } from "../../components";
 import api from "../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
+import { PebrineLotAlertsPanel, LotStatusBadge } from "./PebrineAlerts";
 
 // const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURLSeedDfl = process.env.REACT_APP_API_BASE_URL_SEED_DFL;
@@ -239,7 +240,12 @@ function TestingOfMothList() {
     {
       name: t("Pebrine free status of pupa &Moth"),
       selector: (row) => row.pebrineFreeStatusOfPupaAndMoth,
-      cell: (row) => <span>{row.pebrineFreeStatusOfPupaAndMoth}</span>,
+      cell: (row) => (
+        <span className="d-inline-flex align-items-center gap-2">
+          {row.pebrineFreeStatusOfPupaAndMoth}
+          <LotStatusBadge status={row.lotStatus} />
+        </span>
+      ),
       sortable: true,
       hide: "md",
     },
@@ -295,6 +301,7 @@ function TestingOfMothList() {
       </Block.Head>
 
       <Block className="mt-n4 sh-list-wrap">
+        <PebrineLotAlertsPanel onChanged={getList} />
         <Card className="sh-list-card">
           <div className="sh-table-wrap">
             <div style={{ overflowX: "auto" }}>

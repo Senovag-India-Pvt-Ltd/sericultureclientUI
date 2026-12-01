@@ -146,6 +146,20 @@ function TrainingScheduleList() {
     // navigate("/seriui/training Schedule");
   };
 
+  const handleEventsAssessment = (_id) => {
+    navigate(`/seriui/training-events-assessment/${_id}`);
+  };
+
+  // Events & Assessment only for completed trainings (date of completion is today or earlier)
+  const isTrainingCompleted = (dateOfCompletion) => {
+    if (!dateOfCompletion) return false;
+    const completion = new Date(dateOfCompletion);
+    const today = new Date();
+    completion.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    return completion <= today;
+  };
+
   const deleteError = () => {
     Swal.fire({
       icon: "error",
@@ -285,12 +299,23 @@ function TrainingScheduleList() {
             <Icon name="trash" />
             {t("Delete")}
           </Button>
+          {isTrainingCompleted(row.trDateOfCompletion) && (
+            <Button
+              variant="success"
+              size="sm"
+              onClick={() => handleEventsAssessment(row.trScheduleId)}
+              className="ms-2 d-inline-flex align-items-center gap-1 shadow-sm text-nowrap"
+            >
+              <Icon name="calendar" />
+              {t("Events & Assessment")}
+            </Button>
+          )}
         </div>
       ),
       sortable: false,
       hide: "md",
-      width: "300px",
-      minWidth: "300px",
+      width: "470px",
+      minWidth: "470px",
       grow: 0,
     },
     

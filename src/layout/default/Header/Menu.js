@@ -320,6 +320,7 @@ function Menu() {
     SeedDFL_BSF: false,
     SeedDFL_BSF_Garden_Farm: false,
     SeedDFL_BSF_DFLs_from_P4_Grainage: false,
+    SeedDFL_BSF_Scheduled_Receipts_Deviations: false,
     SeedDFL_BSF_Line_Records_Each_race: false,
     SeedDFL_BSF_Screening_batch_record: false,
     SeedDFL_BSF_Cocoons_to_P4_Grainage: false,
@@ -3551,6 +3552,15 @@ function Menu() {
                       <MenuItemLink
                         text={t("Receipt of DFLs from the P4 grainage")}
                         to="/seriui/Receipt-of-DFLs-from-the-P4-grainage"
+                      />
+                    </MenuItem>
+                  ) : null}
+
+                  {showMenu.SeedDFL_BSF_Scheduled_Receipts_Deviations ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("Scheduled Receipts and Deviations")}
+                        to="/seriui/scheduled-receipts-and-deviations"
                       />
                     </MenuItem>
                   ) : null}

@@ -119,6 +119,7 @@ import SubsidyPrograms from "../pages/services-module/SubsidyPrograms";
 
 import MaintenanceofMulberryfarm from "../pages/seed-and-dfl-managment/MaintenanceofMulberryfarm";
 import ReceiptofDFLsfromtheP4grainage from "../pages/seed-and-dfl-managment/ReceiptofDFLsfromtheP4grainage";
+import ScheduledReceiptsAndDeviations from "../pages/seed-and-dfl-managment/ScheduledReceiptsAndDeviations";
 import MaintenanceofLineRecordsforEachRace from "../pages/seed-and-dfl-managment/MaintenanceofLineRecordsforEachRace";
 import MaintenanceofScreeningBatchRecords from "../pages/seed-and-dfl-managment/MaintenanceofScreeningBatchRecords";
 import DispatchofCocoonstoP4Grainage from "../pages/seed-and-dfl-managment/DispatchofCocoonstoP4Grainage";
@@ -566,6 +567,7 @@ import FarmList from "../pages/masters/farm/FarmList";
 import FarmView from "../pages/masters/farm/FarmView";
 import FarmEdit from "../pages/masters/farm/FarmEdit";
 import TraineeAttendancePage from "../pages/training-schedule/TraineeAttendancePage";
+import TrainingEventsAssessment from "../pages/training-schedule/TrainingEventsAssessment";
 
 import OtherStateFarmer from "../pages/stake-holder/OtherStateFarmer";
 import ActivateExternalUnit from "../pages/stake-holder/external-units/ActivateExternalUnit";
@@ -1621,6 +1623,10 @@ function Router() {
               path="trainee-attendance-page/:id"
               element={<TraineeAttendancePage />}
             />
+            <Route
+              path="training-events-assessment/:id"
+              element={<TrainingEventsAssessment />}
+            />
             <Route path="trainer-page" element={<TrainerPage />} />
             <Route path="trainer-page-edit/:id" element={<TrainerPageEdit />} />
             <Route path="trainer-page-list" element={<TrainerPageList />} />
@@ -2065,6 +2071,10 @@ function Router() {
             <Route
               path="Receipt-of-DFLs-from-the-P4-grainage"
               element={<ReceiptofDFLsfromtheP4grainage />}
+            />
+            <Route
+              path="scheduled-receipts-and-deviations"
+              element={<ScheduledReceiptsAndDeviations />}
             />
             <Route
               path="Receipt-of-DFLs-from-the-P4-grainage-edit/:id"
