@@ -181,6 +181,7 @@ import SeedCuttingBank from "../pages/garden-management/SeedCuttingBank";
 import MaintenanceofmulberryGarden from "../pages/garden-management/MaintenanceofmulberryGarden";
 import ReceiptofDFLsfromthegrainage from "../pages/garden-management/ReceiptofDFLsfromthegrainage";
 import RearingofDFLs from "../pages/garden-management/RearingofDFLs";
+import DflRequirementPlan from "../pages/garden-management/DflRequirementPlan";
 import SupplyofCocoonstoGrainage from "../pages/garden-management/SupplyofCocoonstoGrainage";
 import MaintenanceandSaleofNurserytoFarmers from "../pages/garden-management/MaintenanceandSaleofNurserytoFarmers";
 import ChawkidistributiontoFarmers from "../pages/garden-management/ChawkidistributiontoFarmers";
@@ -2832,6 +2833,7 @@ function Router() {
             />
 
             <Route path="rearing-of-dfls" element={<RearingofDFLs />} />
+            <Route path="dfl-requirement-plan" element={<DflRequirementPlan />} />
             <Route
               path="rearing-of-dfls-list"
               element={<RearingOfDFLsList />}
