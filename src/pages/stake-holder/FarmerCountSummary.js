@@ -5,11 +5,13 @@ import "./farmer-count-summary.css";
 
 // Farmer counts come from farmer-registration /dashboard/farmer-counts: one light pass over the
 // farmer table (the full home-stats query is too heavy to run on every list page open).
-// "Registered farmers" = all active farmers; the three groups always add up to it and each group is
-// exactly what its own list page shows. Cached for a few minutes so switching lists doesn't re-query.
+// "Registered farmers" = active farmers WITH a FRUITS ID - the same count as the home page and every
+// other farmer count. Farmers without a FRUITS ID are never counted, so the Without FRUITS ID and
+// Other State links are shown for navigation only, with no number.
+// Cached for a few minutes so switching lists doesn't re-query.
 const REGISTRATION_BASE = process.env.REACT_APP_API_BASE_URL_REGISTRATION || "/farmer-registration/v1/";
 
-const CACHE_KEY = "fcs-farmer-counts";
+const CACHE_KEY = "fcs-farmer-counts-v2"; // v2: counts only farmers with a FRUITS ID
 const CACHE_MS = 5 * 60 * 1000;
 const readCache = () => {
   try {
@@ -30,8 +32,9 @@ const fmt = (v) => {
 
 const GROUPS = [
   { key: "with", field: "farmers_with_fruits", label: "With FRUITS ID", icon: "check-circle", to: "/seriui/stake-holder-list" },
-  { key: "without", field: "farmers_without_fruits", label: "Without FRUITS ID", icon: "alert-circle", to: "/seriui/farmer-without-fruits-list" },
-  { key: "other", field: "farmers_other_state", label: "Other State", icon: "map-pin", to: "/seriui/other-state-farmer-list" },
+  // no count: farmers without a FRUITS ID are not counted anywhere
+  { key: "without", field: null, label: "Without FRUITS ID", icon: "alert-circle", to: "/seriui/farmer-without-fruits-list" },
+  { key: "other", field: null, label: "Other State", icon: "map-pin", to: "/seriui/other-state-farmer-list" },
 ];
 
 /** @param {{ active: "with" | "without" | "other" }} props  the list this page shows */
@@ -63,15 +66,14 @@ function FarmerCountSummary({ active }) {
       <div className="fcs-total">
         <span className="fcs-total-ic" aria-hidden="true"><Icon name="users" /></span>
         <div>
-          <span className="fcs-label">Total registered farmers</span>
+          <span className="fcs-label">Total registered farmers (with FRUITS ID)</span>
           <strong className="fcs-total-num">{loading ? <span className="fcs-skel" /> : fmt(stats.farmers)}</strong>
         </div>
       </div>
-      <span className="fcs-eq" aria-hidden="true">=</span>
       <div className="fcs-groups">
         {GROUPS.map((g, i) => (
           <span key={g.key} className="fcs-group-wrap">
-            {i > 0 && <span className="fcs-plus" aria-hidden="true">+</span>}
+            {i > 0 && <span className="fcs-plus" aria-hidden="true">|</span>}
             <Link
               to={g.to}
               className={`fcs-group${active === g.key ? " is-active" : ""}`}
@@ -81,7 +83,9 @@ function FarmerCountSummary({ active }) {
               <span className="fcs-group-ic" aria-hidden="true"><Icon name={g.icon} /></span>
               <span>
                 <span className="fcs-label">{g.label}</span>
-                <strong>{loading ? <span className="fcs-skel sm" /> : fmt(stats[g.field])}</strong>
+                {g.field && (
+                  <strong>{loading ? <span className="fcs-skel sm" /> : fmt(stats[g.field])}</strong>
+                )}
               </span>
             </Link>
           </span>
