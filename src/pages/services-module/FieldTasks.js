@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import Swal from "sweetalert2";
 import { useTranslation } from "react-i18next";
@@ -121,7 +121,11 @@ function TaskCard({ task, mine, onOpen, t }) {
 function FieldTasks() {
   const { t } = useTranslation();
   const location = useLocation();
-  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get("tab") || "my");
+  const navigate = useNavigate();
+  // The tab lives in the URL (?tab=my|assign|sent) so the header "New tasks" pill always lands on My tasks.
+  const tabParam = new URLSearchParams(location.search).get("tab");
+  const tab = ["my", "assign", "sent"].includes(tabParam) ? tabParam : "my";
+  const setTab = (k) => navigate(`${location.pathname}?tab=${k}`, { replace: true });
   const [status, setStatus] = useState("OPEN");
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(false);

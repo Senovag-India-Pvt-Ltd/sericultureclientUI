@@ -11,6 +11,7 @@ import api from "../../../services/auth/api";
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const CACHE_KEY = "sv005MyTasksAlert";
 const CACHE_MS = 2 * 60 * 1000;
+const REFRESH_EVENT = "sv005-my-tasks-refresh";
 
 const styles = `
   .mta-pill { display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:1px solid #c7ddf3;
@@ -39,20 +40,27 @@ function MyTasksAlert() {
   const [count, setCount] = useState(() => readCache()?.count || 0);
 
   useEffect(() => {
-    if (readCache()) return;
     let alive = true;
-    api.get(baseURL + "field-task/my/counts")
-      .then((r) => {
-        const n = Number(r.data?.content?.newTasks || 0);
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ count: n, user: localStorage.getItem("userMasterId"), at: Date.now() }));
-        } catch {
-          /* storage unavailable */
-        }
-        if (alive) setCount(n);
-      })
-      .catch(() => {});
-    return () => { alive = false; };
+    const load = () => {
+      const c = readCache();
+      if (c) { setCount(c.count || 0); return; }
+      api.get(baseURL + "field-task/my/counts")
+        .then((r) => {
+          const n = Number(r.data?.content?.newTasks || 0);
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ count: n, user: localStorage.getItem("userMasterId"), at: Date.now() }));
+          } catch {
+            /* storage unavailable */
+          }
+          if (alive) setCount(n);
+        })
+        .catch(() => {});
+    };
+    load();
+    // Re-check while the officer stays on one page (new assignments arrive without a reload) and right after they act on a task.
+    const timer = setInterval(load, CACHE_MS);
+    window.addEventListener(REFRESH_EVENT, load);
+    return () => { alive = false; clearInterval(timer); window.removeEventListener(REFRESH_EVENT, load); };
   }, []);
 
   if (!count) return null;
@@ -70,13 +78,14 @@ function MyTasksAlert() {
   );
 }
 
-/** Clears the cached count (call after acting on a task). */
+/** Clears the cached count and makes the header re-fetch it now (call after acting on a task). */
 export function refreshMyTasksAlert() {
   try {
     sessionStorage.removeItem(CACHE_KEY);
   } catch {
     /* storage unavailable */
   }
+  window.dispatchEvent(new Event(REFRESH_EVENT));
 }
 
 export default MyTasksAlert;
