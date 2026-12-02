@@ -3851,6 +3851,16 @@ function Menu() {
               </MenuItem>
             ) : null}
 
+            {showMenu.GardenManagement_Mulberry_Garden ||
+            showMenu.GardenManagement_Rearing_of_DFL ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("DFL Requirement Plan")}
+                  to="/seriui/dfl-requirement-plan"
+                />
+              </MenuItem>
+            ) : null}
+
             {showMenu.GardenManagement_Cocoons_to_Grainage ? (
               <MenuItem>
                 <MenuItemLink
