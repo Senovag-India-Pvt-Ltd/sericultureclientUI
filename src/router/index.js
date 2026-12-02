@@ -112,7 +112,8 @@ import ProvidingReelersIncentives from "../pages/services-module/ProvidingReeler
 import ProvidingReelersSubsidy from "../pages/services-module/ProvidingReelersSubsidy";
 import ExpectedCocoonSale from "../pages/services-module/ExpectedCocoonSale";
 import FarmerCropHistory from "../pages/services-module/FarmerCropHistory";
-import FieldTasks from "../pages/services-module/FieldTasks";
+import FieldSubsidy from "../pages/services-module/mobile-subsidy/FieldSubsidy";
+import MobileSubsidyCases from "../pages/services-module/mobile-subsidy/MobileSubsidyCases";
 import SubsidyPrograms from "../pages/services-module/SubsidyPrograms";
 
 // Seed and DFL Module
@@ -2026,7 +2027,8 @@ function Router() {
             />
             <Route path="expected-cocoon-sale" element={<ExpectedCocoonSale />} />
             <Route path="farmer-crop-history" element={<FarmerCropHistory />} />
-            <Route path="field-tasks" element={<FieldTasks />} />
+            <Route path="field-subsidy" element={<FieldSubsidy />} />
+            <Route path="mobile-subsidy-cases" element={<MobileSubsidyCases />} />
             <Route
               path="providing-reeler-subsidy"
               element={<ProvidingReelersSubsidy />}

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Swal from 'sweetalert2';
 
 const instance = axios.create({
   baseURL: '',
@@ -20,6 +21,20 @@ instance.interceptors.request.use(
     return config;
   },
   (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// SV-017: the backend refuses changes to scheme rules / incentive parameters when the user's role lacks that
+// screen's permission (403, errorCode CONFIG_EDIT_DENIED). Screens handle errors differently, so say it once here.
+instance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const data = error?.response?.data;
+    if (error?.response?.status === 403 && data?.errorCode === 'CONFIG_EDIT_DENIED') {
+      const text = data?.errorMessages?.[0]?.message?.[0]?.message || 'Your role is not permitted to make this change.';
+      Swal.fire({ icon: 'warning', title: 'Not permitted', text });
+    }
     return Promise.reject(error);
   }
 );

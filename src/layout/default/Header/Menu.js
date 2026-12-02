@@ -238,7 +238,8 @@ function Menu() {
     Services_Service_Crop_Details_Commercial_Market: false,
     Services_Expected_Cocoon_Sale: false,
     Services_Farmer_Crop_History: false,
-    Services_Field_Tasks: false,
+    Services_Field_Subsidy: false,
+    Services_Mobile_Subsidy_Cases: false,
 
     // Services_Track_Mulberry_Status: false,
     // Services_Supply_of_Disinfection: false,
@@ -2692,11 +2693,19 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.Services_Field_Tasks ? (
+            {showMenu.Services_Field_Subsidy ? (
               <MenuItem>
                 <MenuItemLink
-                  text={t("Field Tasks")}
-                  to="/seriui/field-tasks"
+                  text={t("Start Subsidy (Mobile)")}
+                  to="/seriui/field-subsidy"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Services_Mobile_Subsidy_Cases ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Mobile Subsidy Cases")}
+                  to="/seriui/mobile-subsidy-cases"
                 />
               </MenuItem>
             ) : null}

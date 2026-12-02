@@ -14,6 +14,7 @@ import { createTheme } from "react-data-table-component";
 import ReactSelect from "react-select";
 import api from "../../../../src/services/auth/api";
 import SevaSindhuSourceCard from "../../sevasindhu/SevaSindhuSourceCard";
+import MobileSubsidyCaseBanner from "../mobile-subsidy/MobileSubsidyCaseBanner";
 import IncentiveReconciliationPanel from "./IncentiveReconciliationPanel";
 import ReelerIncentiveEligibilityPanel from "./ReelerIncentiveEligibilityPanel";
 import React, { useMemo } from "react";
@@ -61,6 +62,18 @@ function ServiceApplication() {
   const sevaSindhuApplicationId = (() => {
     try {
       const v = new URLSearchParams(window.location.search).get("sevaSindhuApplicationId");
+      return v && /^[0-9]+$/.test(v) ? Number(v) : null;
+    } catch (e) {
+      return null;
+    }
+  })();
+
+  // SV-012: the TSC opened this page from "Mobile Subsidy Cases" (?mobileSubsidyCaseId=<id>). Same idea as Seva Sindhu:
+  // pre-filled, shows the case started by the field officer, and the save links the new application to the case.
+  const [mobileCase, setMobileCase] = useState(null);
+  const mobileSubsidyCaseId = (() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get("mobileSubsidyCaseId");
       return v && /^[0-9]+$/.test(v) ? Number(v) : null;
     } catch (e) {
       return null;
@@ -5452,6 +5465,7 @@ const isUserValid = React.useMemo(() => {
 
     const sendPost = {
       sevaSindhuApplicationId: sevaSindhu && sevaSindhu.id && !sevaSindhu.serviceFormId ? sevaSindhu.id : null,
+      mobileSubsidyCaseId: mobileCase && mobileCase.id && !mobileCase.serviceFormId ? mobileCase.id : null,
       
       approvalStageId: data.approvalStageId,
       userMasterId: data.userId,
@@ -6570,6 +6584,9 @@ const isUserValid = React.useMemo(() => {
       if (sevaSindhu && sevaSindhu.id) {
         setSevaSindhu((s) => ({ ...s, serviceFormId: response.data.content.applicationDocumentId }));
       }
+      if (mobileCase && mobileCase.id) {
+        setMobileCase((c) => ({ ...c, serviceFormId: response.data.content.applicationDocumentId, canProcess: false }));
+      }
       clear();
       setSaveDisabled(false);
 
@@ -7269,6 +7286,33 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [sevaSindhuApplicationId]);
 
+// SV-012: load the mobile subsidy case this page was opened from and pre-fill FRUITS ID, scheme, sub-scheme, component.
+useEffect(() => {
+  if (!mobileSubsidyCaseId) return;
+  api
+    .get(baseURLDBT + `mobile-subsidy/cases/${mobileSubsidyCaseId}`)
+    .then((res) => {
+      const c = res.data?.content;
+      if (!c || c.error) {
+        setMobileCase({ loadError: c?.error_description || t("The mobile subsidy case could not be loaded.") });
+        return;
+      }
+      setMobileCase(c);
+      if (c.serviceFormId || !c.canProcess) return; // already processed / rejected, or routed to another TSC
+      setData((prev) => ({
+        ...prev,
+        fruitsId: c.fruitsId,
+        scSchemeDetailsId: String(c.schemeId),
+        scSubSchemeDetailsId: String(c.subSchemeId),
+        scComponentId: c.componentId ? String(c.componentId) : prev.scComponentId,
+      }));
+      setSchemeId(String(c.schemeId));
+      runFruitsSearch(c.fruitsId);
+    })
+    .catch(() => setMobileCase({ loadError: t("The mobile subsidy case could not be loaded.") }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [mobileSubsidyCaseId]);
+
 const viewSevaSindhuDocument = async (doc) => {
   try {
     const res = await api.get(baseURLDBT + `sevasindhu-application/${sevaSindhu.id}/documents/${doc.id}`, { responseType: "blob" });
@@ -7967,6 +8011,7 @@ const serviceApplicationStyles = `
             onViewDocument={viewSevaSindhuDocument}
           />
         )}
+        {mobileCase && <MobileSubsidyCaseBanner info={mobileCase} />}
         {/* <Form action="#"> */}
         {/* <Form noValidate validated={searchValidated} onSubmit={search}> */}
         <Form noValidate validated={searchValidated} onSubmit={search}>
@@ -13016,7 +13061,7 @@ const serviceApplicationStyles = `
                     {/* <Button type="submit" variant="primary">
                     {t("save")}
                     </Button> */}
-                    <Button type="submit" className="sh-save-btn" disabled={saveDisabled || !!(sevaSindhu && (sevaSindhu.serviceFormId || sevaSindhu.loadError || sevaSindhu.canCreateApplication === false))}>
+                    <Button type="submit" className="sh-save-btn" disabled={saveDisabled || !!(sevaSindhu && (sevaSindhu.serviceFormId || sevaSindhu.loadError || sevaSindhu.canCreateApplication === false)) || !!(mobileCase && (mobileCase.serviceFormId || mobileCase.loadError || mobileCase.canProcess === false))}>
                     {t("save")}
                 </Button>
                   </li>

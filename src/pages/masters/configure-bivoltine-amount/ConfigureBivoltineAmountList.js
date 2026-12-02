@@ -69,7 +69,7 @@ function ConfigureBivoltineAmountList() {
     }).then((result) => {
       if (result.value) {
         const response = api
-          .delete(baseURL + `configureBivoltineAmount/delete/${_id}`)
+          .delete(baseURLDBT + `configureBivoltineAmount/delete/${_id}`)
           .then((response) => {
             // deleteConfirm(_id);
             getList();
