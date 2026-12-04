@@ -10,6 +10,7 @@ import axios from "axios";
 import api from "../../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
 import DbtCodeFinancialYearPanel from "../common/DbtCodeFinancialYearPanel";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 
 function SchemeQuotaEdit() {
@@ -167,6 +168,9 @@ useEffect(() => {
           </Block.HeadContent>
           <Block.HeadContent>
             <ul className="d-flex">
+              <li className="me-2 d-flex align-items-center">
+                <ConfigAuditHistory entityName="SchemeQuota" recordId={id} title={t("Scheme Quota")} />
+              </li>
               <li>
                 <Link
                   to="/seriui/scheme-quota-list"

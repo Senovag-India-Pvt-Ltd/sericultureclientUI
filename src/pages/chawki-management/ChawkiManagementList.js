@@ -13,6 +13,8 @@ import api from "../../../src/services/auth/api";
 import ChawkiManagement from "./ChawkiManagement";
 import { format } from 'date-fns';
 import { useTranslation } from "react-i18next";
+import { CrcSaleFlag, useCrcSaleFlags } from "../../components/crc-exception/CrcSaleFlag";
+import { crcStyles } from "../../components/crc-exception/crcExceptionUi";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_CHAWKI_MANAGEMENT;
 
@@ -25,6 +27,8 @@ const [page, setPage] = useState(0);
 const countPerPage = 5;
 const [totalRows, setTotalRows] = useState(0);
 const [loading, setLoading] = useState(false);
+// SV-019: open CRC sale exceptions per sale (officials only)
+const crcFlags = useCrcSaleFlags(Array.isArray(listData) ? listData.map((r) => r.chowkiId) : []);
 const _params = { params: { pageNumber: page, size: countPerPage } };
 
 const getList = () => {
@@ -206,6 +210,7 @@ useEffect(() => {
             <Icon name="eye" />
             {t("View")}
           </Button>
+          <CrcSaleFlag chowkiId={row.chowkiId} info={crcFlags[String(row.chowkiId)]} />
           {/* <Button
             variant="primary"
             size="sm"
@@ -226,8 +231,8 @@ useEffect(() => {
       ),
       sortable: false,
       hide: "md",
-      width: "220px",
-      minWidth: "220px",
+      width: "300px",
+      minWidth: "300px",
       grow: 0,
       // grow: 2,
     },
@@ -387,7 +392,7 @@ useEffect(() => {
 
   return (
     <Layout title="Chawki Management (Sale Of Chawki Worms)">
-      <style>{chawkiManagementListStyles}</style>
+      <style>{chawkiManagementListStyles + crcStyles}</style>
       <Block.Head>
         <div className="sh-page-header">
           <Block.HeadBetween>

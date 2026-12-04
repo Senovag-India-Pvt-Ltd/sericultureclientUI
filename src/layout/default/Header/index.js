@@ -24,6 +24,7 @@ import {
 import Menu from "./Menu";
 import OverdueCocoonAlert from "./OverdueCocoonAlert";
 import InspectionAlert from "./InspectionAlert";
+import CrcSaleExceptionAlert from "./CrcSaleExceptionAlert";
 
 import ToggleSidebar from "../Toggle/Sidebar";
 import ToggleNavbar from "../Toggle/Navbar";
@@ -523,6 +524,8 @@ function Header({ show, ...props }) {
                   <OverdueCocoonAlert />
                   {/* SV-005: pre / post inspections assigned to the logged-in officer by the workflow */}
                   <InspectionAlert />
+                  {/* SV-019: inconsistent CRC sale records in the officer's TSC / taluk / district / division */}
+                  <CrcSaleExceptionAlert />
 
                   <QuickNavItem>
                     <span

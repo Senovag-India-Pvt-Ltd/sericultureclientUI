@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 import { Icon, Select } from "../../../components";
 import { useState, useEffect } from "react";
 import api from "../../../../src/services/auth/api";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 
@@ -157,6 +158,9 @@ function ConfigurePmkysAmountEdit() {
             </Block.HeadContent>
             <Block.HeadContent>
               <ul className="d-flex">
+                <li className="me-2 d-flex align-items-center">
+                  <ConfigAuditHistory entityName="ConfigurePmkysAmount" recordId={id} title="Configure PMKSY Amount" />
+                </li>
                 <li>
                   <Link
                     to="/seriui/configure-pmkys-list"

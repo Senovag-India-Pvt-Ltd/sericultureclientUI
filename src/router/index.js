@@ -114,6 +114,7 @@ import ExpectedCocoonSale from "../pages/services-module/ExpectedCocoonSale";
 import FarmerCropHistory from "../pages/services-module/FarmerCropHistory";
 import FieldSubsidy from "../pages/services-module/mobile-subsidy/FieldSubsidy";
 import MobileSubsidyCases from "../pages/services-module/mobile-subsidy/MobileSubsidyCases";
+import CrcIncentive from "../pages/services-module/crc-incentive/CrcIncentive";
 import SubsidyPrograms from "../pages/services-module/SubsidyPrograms";
 
 // Seed and DFL Module
@@ -538,6 +539,7 @@ import SeedCuttingBankView from "../pages/garden-management/SeedCuttingBankView"
 import SeedCuttingBankEdit from "../pages/garden-management/SeedCuttingBankEdit";
 import ChawkiManagementList from "../pages/chawki-management/ChawkiManagementList";
 import ChawkiManagementView from "../pages/chawki-management/ChawkiManagementView";
+import CrcSaleExceptions from "../pages/chawki-management/CrcSaleExceptions";
 import RaiseTicketView from "../pages/helpdesk/RaiseTicketViewPage";
 import UserTicketView from "../pages/helpdesk/UserTicketViewPage";
 import ChawkidistributiontoFarmersList from "../pages/garden-management/ChawkidistributiontoFarmersList";
@@ -714,6 +716,7 @@ import ScUnitCostView from "../pages/masters/sc-unit-cost/ScUnitCostView";
 import ScUnitCostEdit from "../pages/masters/sc-unit-cost/EditScUnitCost";
 import ScUnitCost from "../pages/masters/sc-unit-cost/ScUnitCost";
 import ScUnitCostList from "../pages/masters/sc-unit-cost/ScUnitCostList";
+import SchemeConfigAudit from "../pages/masters/scheme-config-audit/SchemeConfigAudit";
 import DivisionMaster from "../pages/masters/division-master/DivisionMaster";
 import DivisionMasterList from "../pages/masters/division-master/DivisionMasterList";
 import DivisionMasterView from "../pages/masters/division-master/DivisionMasterView";
@@ -2030,6 +2033,7 @@ function Router() {
             <Route path="farmer-crop-history" element={<FarmerCropHistory />} />
             <Route path="field-subsidy" element={<FieldSubsidy />} />
             <Route path="mobile-subsidy-cases" element={<MobileSubsidyCases />} />
+            <Route path="crc-incentive" element={<CrcIncentive />} />
             <Route
               path="providing-reeler-subsidy"
               element={<ProvidingReelersSubsidy />}
@@ -2665,6 +2669,7 @@ function Router() {
               path="chawki-management-view/:id"
               element={<ChawkiManagementView />}
             />
+            <Route path="crc-sale-exceptions" element={<CrcSaleExceptions />} />
             <Route
               path="crop-inspection-list"
               element={<CropInspectionList />}
@@ -3848,6 +3853,7 @@ function Router() {
 
             <Route path="sc-unit-cost" element={<ScUnitCost />} />
             <Route path="sc-unit-cost-list" element={<ScUnitCostList />} />
+            <Route path="scheme-config-audit" element={<SchemeConfigAudit />} />
             <Route path="sc-unit-cost-view/:id" element={<ScUnitCostView />} />
             <Route path="sc-unit-cost-edit/:id" element={<ScUnitCostEdit />} />
             <Route path="bin" element={<Bin />} />

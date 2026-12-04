@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 import { Icon, Select } from "../../../components";
 import { useState, useEffect } from "react";
 import api from "../../../services/auth/api";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURLDBT = process.env.REACT_APP_API_BASE_URL_DBT;
@@ -166,6 +167,9 @@ function ConfigureBivoltineAmountEdit() {
             </Block.HeadContent>
             <Block.HeadContent>
               <ul className="d-flex">
+                <li className="me-2 d-flex align-items-center">
+                  <ConfigAuditHistory entityName="ConfigureBivoltineAmount" recordId={id} title="Configure Bonus Amount" />
+                </li>
                 <li>
                   <Link
                     to="/seriui/configure-bivoltine-list"

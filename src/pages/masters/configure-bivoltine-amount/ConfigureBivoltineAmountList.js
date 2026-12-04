@@ -11,7 +11,6 @@ import Swal from "sweetalert2";
 import api from "../../../services/auth/api";
 import { useState, useEffect } from "react";
 
-const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURLDBT = process.env.REACT_APP_API_BASE_URL_DBT;
 
 function ConfigureBivoltineAmountList() {

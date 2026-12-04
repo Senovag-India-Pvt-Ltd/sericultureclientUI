@@ -7,6 +7,7 @@ import { Icon } from "../../../components";
 import { useState, useEffect } from "react";
 import api from "../../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 
@@ -208,6 +209,9 @@ function ConfigureIcbEdit() {
             </Block.HeadContent>
             <Block.HeadContent>
               <ul className="d-flex">
+                <li className="me-2 d-flex align-items-center">
+                  <ConfigAuditHistory entityName="ConfigureIcb" recordId={id} title={t("Configure ICB")} />
+                </li>
                 <li>
                   <Link
                     to="/seriui/configure-icb-list"

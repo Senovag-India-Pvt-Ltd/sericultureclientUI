@@ -1,5 +1,6 @@
 import { Card, Form, Row, Col, Button } from "react-bootstrap";
 import { Link, useParams } from "react-router-dom";
+import { CrcSaleBanner } from "../../components/crc-exception/CrcSaleFlag";
 import Layout from "../../layout/default";
 import Block from "../../components/Block/Block";
 import { useState, useEffect } from "react";
@@ -105,6 +106,8 @@ function ChawkiManagementView() {
       </Block.Head>
 
       <Block className="mt-n4 sh-view-wrap">
+        {/* SV-019: flag when this CRC sale failed a consistency check (officials only) */}
+        <CrcSaleBanner chowkiId={id} />
         <Card className="sh-section-card">
           <Card.Header className="sh-section-header">
             <Icon name="package" />

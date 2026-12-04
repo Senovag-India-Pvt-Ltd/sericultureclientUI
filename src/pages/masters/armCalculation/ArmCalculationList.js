@@ -7,6 +7,7 @@ import { Icon } from "../../../components";
 import Swal from "sweetalert2";
 import api from "../../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 
@@ -654,6 +655,7 @@ function ArmCalculationList() {
                                       <Button variant="outline-secondary" size="sm" onClick={() => navigate(`/seriui/arm-calculation-view/${r.armCalculationId}`)}>{t("View")}</Button>
                                       <Button variant="primary" size="sm" onClick={() => openEdit(r)}>{t("Edit")}</Button>
                                       <Button variant="danger" size="sm" onClick={() => deleteConfirm(r.armCalculationId)}>{t("Del")}</Button>
+                                      <ConfigAuditHistory entityName="ArmCalculation" recordId={r.armCalculationId} title={r.equipmentName || t("ARM Calculation")} size="sm" />
                                     </div>
                                   </td>
                                 </tr>
@@ -712,6 +714,7 @@ function ArmCalculationList() {
                                       <Button variant="outline-secondary" size="sm" onClick={() => navigate(`/seriui/arm-calculation-view/${r.armCalculationId}`)}>{t("View")}</Button>
                                       <Button variant="primary" size="sm" onClick={() => openEdit(r)}>{t("Edit")}</Button>
                                       <Button variant="danger" size="sm" onClick={() => deleteConfirm(r.armCalculationId)}>{t("Del")}</Button>
+                                      <ConfigAuditHistory entityName="ArmCalculation" recordId={r.armCalculationId} title={r.equipmentName || t("ARM Calculation")} size="sm" />
                                     </div>
                                   </td>
                                 </tr>

@@ -240,6 +240,7 @@ function Menu() {
     Services_Farmer_Crop_History: false,
     Services_Field_Subsidy: false,
     Services_Mobile_Subsidy_Cases: false,
+    Services_CRC_Incentive: false,
 
     // Services_Track_Mulberry_Status: false,
     // Services_Supply_of_Disinfection: false,
@@ -357,6 +358,7 @@ function Menu() {
 
     ChawkiManagement: false,
     ChawkiManagement_ChawkiManagement: false,
+    ChawkiManagement_CRC_Sale_Exceptions: false,
 
     TargetSetting: false,
     TargetSetting_Dashboard: false,
@@ -489,6 +491,7 @@ function Menu() {
     Admin_Master_Service_Head_of_Account: false,
     Admin_Master_Service_Head_of_Account_Category: false,
     Admin_Master_Service_Unit_Cost: false,
+    Admin_Master_Service_Config_Audit: false,
     Admin_Master_Service_Vendor: false,
     Admin_Master_Service_Vendor_Contact: false,
     Admin_Master_Service_Vendor_Bank: false,
@@ -2709,6 +2712,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
+            {showMenu.Services_CRC_Incentive ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("CRC Incentive (by TSC)")}
+                  to="/seriui/crc-incentive"
+                />
+              </MenuItem>
+            ) : null}
 
              {/* {showMenu.Services_Service_Download_Documents ? (
               <MenuItem>
@@ -3919,6 +3930,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
+            {showMenu.ChawkiManagement_CRC_Sale_Exceptions ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("CRC Sale Exceptions")}
+                  to="/seriui/crc-sale-exceptions"
+                />
+              </MenuItem>
+            ) : null}
           </MenuSub>
         </MenuItem>
       ) : null}
@@ -5084,6 +5103,14 @@ function Menu() {
                             <MenuItemLink
                               text={t("Unit Cost")}
                               to="/seriui/sc-unit-cost"
+                            />
+                          </MenuItem>
+                        ) : null}
+                        {showMenu.Admin_Master_Service_Config_Audit ? (
+                          <MenuItem>
+                            <MenuItemLink
+                              text={t("Scheme Config Audit Log")}
+                              to="/seriui/scheme-config-audit"
                             />
                           </MenuItem>
                         ) : null}

@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import api from "../../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
+import ConfigAuditHistory from "../../../components/config-audit/ConfigAuditHistory";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 
@@ -197,6 +198,9 @@ function ScUnitCostEdit() {
             </Block.HeadContent>
             <Block.HeadContent>
               <ul className="d-flex">
+                <li className="me-2 d-flex align-items-center">
+                  <ConfigAuditHistory entityName="ScUnitCost" recordId={id} title={t("Unit Cost")} />
+                </li>
                 <li>
                   <Link
                     to="/seriui/sc-unit-cost-list"
