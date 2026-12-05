@@ -7,6 +7,7 @@ import { Icon } from "../../components";
 import { format } from "date-fns";
 import api from "../../../src/services/auth/api";
 import { useTranslation } from "react-i18next";
+import FarmerChangeHistoryModal from "./FarmerChangeHistoryModal";
 import FarmerRepresentatives from "./FarmerRepresentatives";
 import FarmerFieldInspections from "./FarmerFieldInspections";
 
@@ -43,6 +44,8 @@ function StakeHolderViewPage() {
 
   const [StakeHolder, setStakeHolder] = useState({});
   const [loading, setLoading] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyTab, setHistoryTab] = useState("farmer");
 
   const [bank, setBank] = useState({});
   const [loadingBank, setLoadingBank] = useState(false);
@@ -235,6 +238,19 @@ function StakeHolderViewPage() {
                     <Icon name="edit" />
                     <span className="ms-1">{t("Edit")}</span>
                   </Link>
+                </li>
+                <li>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setHistoryTab("farmer");
+                      setShowHistory(true);
+                    }}
+                    className="d-inline-flex align-items-center sh-cta-btn"
+                  >
+                    <Icon name="history" />
+                    <span className="ms-1">{t("Change History")}</span>
+                  </Button>
                 </li>
                 <li>
                   <Link
@@ -574,6 +590,19 @@ function StakeHolderViewPage() {
                 {farmerLandList.length}
               </span>
             ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="light"
+              className="ms-auto d-inline-flex align-items-center"
+              onClick={() => {
+                setHistoryTab("land");
+                setShowHistory(true);
+              }}
+            >
+              <Icon name="history" />
+              <span className="ms-1">{t("Land History")}</span>
+            </Button>
           </Card.Header>
           <Card.Body>
             {farmerLandList && farmerLandList.length > 0 ? (
@@ -788,6 +817,14 @@ function StakeHolderViewPage() {
           </Card.Body>
         </Card>
       </Block>
+
+      <FarmerChangeHistoryModal
+        show={showHistory}
+        onHide={() => setShowHistory(false)}
+        farmerId={id}
+        farmerLabel={StakeHolder.farmerNumber || StakeHolder.fruitsId}
+        defaultTab={historyTab}
+      />
     </Layout>
   );
 }

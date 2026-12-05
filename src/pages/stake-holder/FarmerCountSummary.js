@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { Icon } from "../../components";
 import "./farmer-count-summary.css";
 
+// One source for farmer counts: farmer-registration /dashboard/farmer-counts (a single pass over the
+// farmer table). "Registered farmers" = all active farmers, and the three groups below always add up
+// to it -- each group is exactly what its own list page shows. (/dashboard/home-stats returns only the
+// total, not the three groups.)
 // Farmer counts come from farmer-registration /dashboard/farmer-counts: one light pass over the
 // farmer table (the full home-stats query is too heavy to run on every list page open).
 // "Registered farmers" = all active farmers; the three groups always add up to it and each group is
@@ -43,6 +47,7 @@ function FarmerCountSummary({ active }) {
     if (stats) return undefined;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000); // never leave the strip spinning
+    fetch(`${REGISTRATION_BASE}dashboard/farmer-counts`, { signal: controller.signal, cache: "no-store" })
     fetch(`${REGISTRATION_BASE}dashboard/farmer-counts`, { signal: controller.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((d) => {

@@ -40,6 +40,8 @@ function RaiseTicketView() {
   // Solution/Escalate flow below, and never touches ticket status.
   const [ticketMessages, setTicketMessages] = useState([]);
   const [newTicketMessage, setNewTicketMessage] = useState("");
+  // "User not reachable - pause SLA": the SLA resolution clock stops until the user replies or staff act.
+  const [pauseSla, setPauseSla] = useState(false);
   const [sendingTicketMessage, setSendingTicketMessage] = useState(false);
 
   const getIdList = () => {
@@ -90,9 +92,11 @@ function RaiseTicketView() {
       .post(baseURL + `hdTicketMessage/add`, {
         hdTicketId: id,
         message: newTicketMessage.trim(),
+        slaPause: pauseSla,
       })
       .then(() => {
         setNewTicketMessage("");
+        setPauseSla(false);
         getTicketMessages();
         setSendingTicketMessage(false);
       })
@@ -907,6 +911,22 @@ const [HelpDesks, setHelpDesks] = useState({});
                     <div style={{ fontSize: "14px", color: "#1e293b", whiteSpace: "pre-wrap" }}>
                       {msg.message}
                     </div>
+                    {msg.slaPause && (
+                      <span
+                        style={{
+                          display: "inline-block",
+                          marginTop: "6px",
+                          padding: "2px 8px",
+                          borderRadius: "10px",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          background: "#fef3c7",
+                          color: "#92400e",
+                        }}
+                      >
+                        {t("User not reachable – SLA paused")}
+                      </span>
+                    )}
                     <div
                       style={{
                         fontSize: "12px",
@@ -934,29 +954,47 @@ const [HelpDesks, setHelpDesks] = useState({});
               )}
             </div>
             {!hideByStatus && (
-              <Form.Group className="d-flex" style={{ gap: "10px" }}>
-                <Form.Control
-                  as="textarea"
-                  rows={2}
-                  placeholder={t("Add a follow-up message (e.g. customer not responding)")}
-                  value={newTicketMessage}
-                  onChange={(e) => setNewTicketMessage(e.target.value)}
-                  style={{ borderRadius: "8px" }}
+              <>
+                <Form.Group className="d-flex" style={{ gap: "10px" }}>
+                  <Form.Control
+                    as="textarea"
+                    rows={2}
+                    placeholder={t("Add a follow-up message (e.g. customer not responding)")}
+                    value={newTicketMessage}
+                    onChange={(e) => setNewTicketMessage(e.target.value)}
+                    style={{ borderRadius: "8px" }}
+                  />
+                  <Button
+                    onClick={sendTicketMessage}
+                    disabled={sendingTicketMessage || !newTicketMessage.trim()}
+                    style={{
+                      background: "#1e67a8",
+                      border: "none",
+                      borderRadius: "8px",
+                      alignSelf: "flex-end",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {t("Send")}
+                  </Button>
+                </Form.Group>
+                <Form.Check
+                  type="checkbox"
+                  id="sla-pause-check"
+                  className="mt-2"
+                  checked={pauseSla}
+                  onChange={(e) => setPauseSla(e.target.checked)}
+                  label={
+                    <span style={{ fontSize: "13px", color: "#334155" }}>
+                      {t("User not reachable – pause SLA")}
+                      <span style={{ color: "#64748b" }}>
+                        {" "}
+                        ({t("the SLA clock stops until the user replies, or staff send a message / change status / submit a solution")})
+                      </span>
+                    </span>
+                  }
                 />
-                <Button
-                  onClick={sendTicketMessage}
-                  disabled={sendingTicketMessage || !newTicketMessage.trim()}
-                  style={{
-                    background: "#1e67a8",
-                    border: "none",
-                    borderRadius: "8px",
-                    alignSelf: "flex-end",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {t("Send")}
-                </Button>
-              </Form.Group>
+              </>
             )}
           </Card.Body>
         </Card>

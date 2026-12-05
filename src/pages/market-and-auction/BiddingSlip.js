@@ -19,7 +19,11 @@ import { useTranslation } from "react-i18next";
 const baseURL = process.env.REACT_APP_API_BASE_URL_MARKET_AUCTION;
 const baseURL1 = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURL2 = process.env.REACT_APP_API_BASE_URL_REGISTRATION;
-const baseURLFarmer = process.env.REACT_APP_API_BASE_URL_REGISTRATION_FRUITS;
+// Farmer search on this page is served by commercial-market; falls back to
+// farmer-registration (same endpoint path) where the new URL isn't configured yet.
+const baseURLFarmer =
+  process.env.REACT_APP_API_BASE_URL_COMMERCIAL_MARKET ||
+  process.env.REACT_APP_API_BASE_URL_REGISTRATION_FRUITS;
 const baseURLReport = process.env.REACT_APP_API_BASE_URL_REPORT;
 
 const biddingSlipStyles = `

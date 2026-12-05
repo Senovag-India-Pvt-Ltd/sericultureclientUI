@@ -1,4 +1,4 @@
-import { Card, Form, Row, Col, Button, Modal } from "react-bootstrap";
+import { Card, Form, Row, Col, Button, Modal, Table, Badge, Spinner } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import Layout from "../../../layout/default";
 import DataTable from "../../../components/AppDataTable";
@@ -220,6 +220,51 @@ function UpdateBankDetails() {
         }
       });
   };
+  // ---- Bank account change history (XC-007) ----
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyData, setHistoryData] = useState([]);
+  const [historyError, setHistoryError] = useState("");
+
+  const openHistory = () => {
+    const farmerId = farmerDetails && farmerDetails.farmerId;
+    if (!farmerId) return;
+    setShowHistory(true);
+    setHistoryLoading(true);
+    setHistoryError("");
+    setHistoryData([]);
+    api
+      .get(baseURL2 + `farmer-bank-account/history/${farmerId}`)
+      .then((response) => {
+        setHistoryData(response.data.content || []);
+      })
+      .catch((err) => {
+        if (err.response && err.response.status === 403) {
+          setHistoryError(t("You are not authorised to view bank account history."));
+        } else {
+          setHistoryError(t("Could not load bank account history. Please try again."));
+        }
+      })
+      .finally(() => setHistoryLoading(false));
+  };
+
+  const reasonName = (reasonMasterId) => {
+    if (!reasonMasterId) return "-";
+    const found = farmerBankReasonData.find(
+      (r) => String(r.farmerBankAccountReasonId) === String(reasonMasterId)
+    );
+    return found ? found.farmerBankAccountReason : reasonMasterId;
+  };
+
+  const changedCell = (row, label, value) => {
+    const changed = (row.changedFields || []).includes(label);
+    return (
+      <td className={changed ? "sh-history-changed" : ""}>
+        {value || "-"}
+      </td>
+    );
+  };
+
   const updateError = (message) => {
     let errorMessage;
     if (typeof message === "object") {
@@ -606,11 +651,102 @@ function UpdateBankDetails() {
                     {t("Cancel")}
                   </Button>
                 </li>
+                <li>
+                  <Button
+                    type="button"
+                    variant="outline-primary"
+                    onClick={openHistory}
+                    disabled={!(farmerDetails && farmerDetails.farmerId)}
+                  >
+                    <Icon name="history" /> {t("View Change History")}
+                  </Button>
+                </li>
               </ul>
             </div>
           </Row>
         </Form>
       </Block>
+
+      <Modal show={showHistory} onHide={() => setShowHistory(false)} size="xl" centered>
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {t("Bank Account Change History")}
+            {farmerNumber ? ` - ${farmerNumber}` : ""}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {historyLoading && (
+            <div className="text-center py-4">
+              <Spinner animation="border" size="sm" /> {t("Loading...")}
+            </div>
+          )}
+          {!historyLoading && historyError && (
+            <div className="alert alert-danger mb-0">{historyError}</div>
+          )}
+          {!historyLoading && !historyError && historyData.length === 0 && (
+            <div className="alert alert-info mb-0">
+              {t("No bank account changes have been recorded for this farmer.")}
+            </div>
+          )}
+          {!historyLoading && !historyError && historyData.length > 0 && (
+            <>
+              <p className="text-muted small mb-2">
+                {t("Newest first. Highlighted cells changed from the previous version of the same account.")}
+              </p>
+              <div className="table-responsive">
+                <Table bordered hover size="sm" className="sh-history-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>{t("Date & Time")}</th>
+                      <th>{t("Changed By")}</th>
+                      <th>{t("Change")}</th>
+                      <th>{t("Bank Name")}</th>
+                      <th>{t("Branch Name")}</th>
+                      <th>{t("IFSC Code")}</th>
+                      <th>{t("Account Number")}</th>
+                      <th>{t("Reason")}</th>
+                      <th>{t("Remarks")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historyData.map((row) => (
+                      <tr key={row.farmerBankAccountAuditId}>
+                        <td className="text-nowrap">{row.changedOn || "-"}</td>
+                        <td>{row.changedBy || "-"}</td>
+                        <td>
+                          {row.changeType === "ADDED" ? (
+                            <Badge bg="success">{t("Added")}</Badge>
+                          ) : (
+                            <>
+                              <Badge bg="warning" text="dark">{t("Updated")}</Badge>
+                              {(row.changedFields || []).length > 0 && (
+                                <div className="small text-muted mt-1">
+                                  {row.changedFields.map((f) => t(f)).join(", ")}
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        {changedCell(row, "Bank Name", row.farmerBankName)}
+                        {changedCell(row, "Branch Name", row.farmerBankBranchName)}
+                        {changedCell(row, "IFSC Code", row.farmerBankIfscCode)}
+                        {changedCell(row, "Account Number", row.farmerBankAccountNumber)}
+                        <td>{reasonName(row.reasonMasterId)}</td>
+                        <td>{row.remark || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </div>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowHistory(false)}>
+            {t("Close")}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Layout>
   );
 }
@@ -729,6 +865,20 @@ const updateBankDetailsStyles = `
     background: linear-gradient(135deg, #e3496a 0%, #c43257 100%) !important;
     color: #ffffff !important;
     border-color: transparent !important;
+  }
+  .sh-history-table th {
+    background: #1e67a8;
+    color: #ffffff;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .sh-history-table td {
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .sh-history-table td.sh-history-changed {
+    background: #fff3cd;
+    font-weight: 600;
   }
 `;
 
