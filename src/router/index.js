@@ -162,6 +162,8 @@ import ChawkiManagementEdit from "../pages/chawki-management/ChawkiManagementEdi
 // Inspection
 import TrackingCurrentStatus from "../pages/Inspection/TrackingCurrentStatus";
 import SupplyOfDisinfectantsInspection from "../pages/Inspection/SupplyOfDisinfectantsInspection";
+import InspectionTargetAllocation from "../pages/Inspection/inspection-target/InspectionTargetAllocation";
+import InspectionTargetAchievement from "../pages/Inspection/inspection-target/InspectionTargetAchievement";
 import ImplementationOfMgnrega from "../pages/Inspection/ImplementationOfMgnrega";
 
 // Target Setting
@@ -174,6 +176,7 @@ import AttributeFoundationCourses from "../pages/training/AttributeFoundationCou
 // Helpdesk
 import RaiseTicket from "../pages/helpdesk/RaiseTicket";
 import HelpdeskDashboard from "../pages/helpdesk/HelpdeskDashboard";
+import HelpdeskAnalytics from "../pages/helpdesk/HelpdeskAnalytics";
 import UnassignedApplications from "../pages/helpdesk/UnassignedApplications";
 import MyTickets from "../pages/helpdesk/MyTickets";
 import ViewMyTicket from "../pages/helpdesk/ViewMyTicket";
@@ -863,6 +866,7 @@ import ApplicationFormList from "../pages/direct-benefit-transfer/ApplicationFor
 import ReportSuccessList from "../pages/direct-benefit-transfer/ReportSuccessList";
 import ReportRejectList from "../pages/direct-benefit-transfer/ReportRejectList";
 import DbtPaymentFailedTickets from "../pages/direct-benefit-transfer/DbtPaymentFailedTickets";
+import AuditTrail from "../pages/admin/AuditTrail";
 import DbtPaymentFailedTicketDetails from "../pages/direct-benefit-transfer/DbtPaymentFailedTicketDetails";
 import ApplicationFormEdit from "../pages/services-module/application/ApplicationFormEdit";
 import TscOfficerList from "../pages/direct-benefit-transfer/TscOfficerList";
@@ -1950,6 +1954,7 @@ function Router() {
               path="dbt-payment-failed-tickets"
               element={<DbtPaymentFailedTickets />}
             />
+            <Route path="audit-trail" element={<AuditTrail />} />
             <Route
               path="dbt-payment-failed-tickets/:id"
               element={<DbtPaymentFailedTicketDetails />}
@@ -2705,6 +2710,14 @@ function Router() {
 
             {/* Inspection */}
             <Route path="inspection-config" element={<InspectionConfig />} />
+            <Route
+              path="inspection-target-allocation"
+              element={<InspectionTargetAllocation />}
+            />
+            <Route
+              path="inspection-target-achievement"
+              element={<InspectionTargetAchievement />}
+            />
 
             <Route
               path="requestinspectionmapping"
@@ -2771,6 +2784,7 @@ function Router() {
             <Route path="unassigned-applications" element={<UnassignedApplications />} />
             <Route path="sevasindhu-requests" element={<SevaSindhuRequests />} />
             <Route path="sevasindhu-applications" element={<SevaSindhuApplications />} />
+            <Route path="helpdesk-analytics" element={<HelpdeskAnalytics />} />
             <Route path="user-dashboard" element={<UserDashboard />} />
             <Route path="my-tickets" element={<MyTickets />} />
             <Route path="my-tickets/:id" element={<ViewMyTicket />} />

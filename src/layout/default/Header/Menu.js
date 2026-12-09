@@ -209,6 +209,16 @@ function Menu() {
       .catch(() => setDbtTicketsAllowed(false));
   }, []);
 
+  // "Audit Trail" menu item (XC-007): shown only to roles allowed by master-data
+  // audit.history.allowed-role-ids (audit-history/access-check).
+  const [auditTrailAllowed, setAuditTrailAllowed] = useState(false);
+  useEffect(() => {
+    api
+      .get(baseURL + `audit-history/access-check`)
+      .then((res) => setAuditTrailAllowed(res?.data?.content?.allowed === true))
+      .catch(() => setAuditTrailAllowed(false));
+  }, []);
+
   console.log(data);
 
   const [showMenu, setShowMenu] = useState({
@@ -395,6 +405,8 @@ function Menu() {
     Inspection_Implementation_of_MGNREGA: false,
     Inspection_Download_Inspection_Mobile_App: false,
     Inspection_Geo_Mismatch_Review: false,
+    Inspection_Daily_Target_Allocation: false,
+    Inspection_Daily_Target_Achievement: false,
 
     Training: false,
     Training_Schedule: false,
@@ -4242,6 +4254,22 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
+            {showMenu.Inspection_Daily_Target_Allocation ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Allocate Daily Inspection Targets")}
+                  to="/seriui/inspection-target-allocation"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Inspection_Daily_Target_Achievement ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Inspection Target vs Achievement")}
+                  to="/seriui/inspection-target-achievement"
+                />
+              </MenuItem>
+            ) : null}
             {/* {showMenu.Inspection_Download_Inspection_Mobile_App ? (
               <MenuItem>
                 <MenuItemLink
@@ -4587,13 +4615,21 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
+            {helpdeskDashboardVisible ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Helpdesk Analytics")}
+                  to="/seriui/helpdesk-analytics"
+                />
+              </MenuItem>
+            ) : null}
           </MenuSub>
         </MenuItem>
       ) : null}
 
-      {showMenu.Admin ? (
+      {showMenu.Admin || auditTrailAllowed ? (
         <MenuItem sub>
-          {showMenu.Admin ? (
+          {showMenu.Admin || auditTrailAllowed ? (
             <MenuItemLink
               text={t("admin")}
               onClick={menuToggle}
@@ -4602,6 +4638,11 @@ function Menu() {
             />
           ) : null}
           <MenuSub>
+            {auditTrailAllowed ? (
+              <MenuItem>
+                <MenuItemLink text={t("Audit Trail")} to="/seriui/audit-trail" />
+              </MenuItem>
+            ) : null}
             {showMenu.Admin_Master ? (
               <MenuItem sub>
                 <MenuItemLink
