@@ -148,8 +148,15 @@ const { t } = useTranslation();
         hdStatusId: 3,
       };
     } else {
+      // Also record who it was reassigned to in assignedTo, so the SLA log and history show it.
+      const assignedUser = escalateListData.find(
+        (u) => String(u.userMasterId) === String(raiseTicket.userMasterId)
+      );
       escalateDetails = {
         hdStatusId: 2,
+        ...(assignedUser && {
+          assignedTo: assignedUser.username || assignedUser.firstName,
+        }),
       };
     }
     api

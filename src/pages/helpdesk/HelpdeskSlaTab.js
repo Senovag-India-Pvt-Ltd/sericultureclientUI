@@ -225,7 +225,8 @@ function HelpdeskSlaTab({ filters }) {
             </Col>
           </Row>
           <div className="ha-help mt-3">
-            {t("Period, module, severity and district come from the filters above. The SLA clock counts working days only: it stops on weekly offs ({{off}}) and while staff have marked the user as not reachable (until the user replies or staff act). Response = first reply, status change or assignment by staff; resolution = first time Resolved or Closed.", {
+            {t("Period, module, severity and district come from the filters above. The SLA clock counts working hours only ({{hours}} on working days): it stops outside office hours, on weekly offs ({{off}}) and while staff have marked the user as not reachable (until the user replies or staff act). Response = first reply, status change or assignment by staff; resolution = first time Resolved or Closed.", {
+              hours: (data && data.officeHours) || "10:00 to 18:00",
               off: (data && data.weeklyOff) || t("every Sunday, 2nd and 4th Saturday"),
             })}
             {data && data.allDaysModules && <> {t("Exception")} - {data.allDaysModules}.</>}
@@ -472,7 +473,9 @@ function HelpdeskSlaTab({ filters }) {
           {settings && settings.severities && (
             <>
               <p className="small text-muted">
-                {t("Hours allowed per severity, counted on working days only (24 h = 1 working day; weekly offs are skipped). Changes apply to tickets raised from now on; past tickets keep the targets they were raised with.")}
+                {t("Working hours allowed per severity, counted only in office hours ({{hours}}) on working days, so 8 h = 1 working day (RFP: Severity 1 < 8 h, Severity 2 < 16 h, Severity 3 < 24 h, Severity 4 < 7 working days = 56 h). Changes apply to tickets raised from now on; past tickets keep the targets they were raised with.", {
+                  hours: (data && data.officeHours) || "10:00 to 18:00",
+                })}
               </p>
               <Table bordered size="sm" className="ha-table mb-0">
                 <thead>

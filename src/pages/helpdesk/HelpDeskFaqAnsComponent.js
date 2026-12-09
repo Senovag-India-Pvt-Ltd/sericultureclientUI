@@ -31,6 +31,22 @@ function HelpDeskFaqAnsComponent(props) {
     }
   }, [props.query]);
 
+  // Status IDs differ between databases (3 is "Closed Tickets" in some), so find "Resolved Tickets" by name:
+  // the Escalate Dashboard's Resolved count looks for that name.
+  const [resolvedStatusId, setResolvedStatusId] = useState(null);
+  useEffect(() => {
+    api
+      .get(baseURL + `hdStatusMaster/get-all`)
+      .then((response) => {
+        const list = response.data?.content?.hdStatusMaster || [];
+        const resolved = list.find(
+          (s) => (s.hdStatusName || "").trim().toLowerCase() === "resolved tickets"
+        );
+        setResolvedStatusId(resolved ? resolved.hdStatusId : null);
+      })
+      .catch(() => setResolvedStatusId(null));
+  }, []);
+
   const [validated, setValidated] = useState(false);
 
   let name, value;
@@ -50,29 +66,53 @@ function HelpDeskFaqAnsComponent(props) {
     } else {
       event.preventDefault();
       // event.stopPropagation();
-      api
-        .post(baseURL + `hdQuestionMaster/add`, data)
-        .then((response) => {
-          if (response.data.content.error) {
-            saveError(response.data.content.error_description);
-          } else {
-            // saveSuccess();
-            api.post(baseURLHelpdesk + `hdTicket/edit`, {
-              ...props.query,
-              hdStatusId: "6",
-            });
+      if (!resolvedStatusId) {
+        saveError(
+          'Status "Resolved Tickets" was not found in the helpdesk status master. Please ask the administrator to add it.'
+        );
+        return;
+      }
+      // The developer's answer is the ticket's solution: mark the ticket Resolved.
+      // (The old code sent status 6, which does not exist in hd_status_master, and crashed the page.)
+      const resolveTicket = () =>
+        api
+          .post(baseURLHelpdesk + `hdTicket/edit`, {
+            ...props.query,
+            solution: data.hdQuestionAnswerName,
+            hdStatusId: resolvedStatusId,
+          })
+          .then(() => {
             setData({
               hdQuestionName: props.query.query,
               hdQuestionAnswerName: "",
               hdFaqUploadPath: "",
             });
             setValidated(false);
+            saveSuccess();
+          })
+          .catch(() =>
+            saveError("The ticket status could not be updated. Please try again.")
+          );
+
+      api
+        .post(baseURL + `hdQuestionMaster/add`, data)
+        .then((response) => {
+          const content = response.data.content || {};
+          // An FAQ with the same question already exists (same query raised before, or an earlier
+          // attempt): keep the existing FAQ and still resolve this ticket.
+          if (!content.error || /already exist/i.test(content.error_description || "")) {
+            resolveTicket();
+          } else {
+            saveError(content.error_description);
           }
         })
         .catch((err) => {
-          if (Object.keys(err.response.data.validationErrors).length > 0) {
-            saveError(err.response.data.validationErrors);
-          }
+          const errors = err?.response?.data?.validationErrors;
+          saveError(
+            errors && Object.keys(errors).length > 0
+              ? errors
+              : "The answer could not be saved."
+          );
         });
       setValidated(true);
     }
@@ -93,7 +133,7 @@ function HelpDeskFaqAnsComponent(props) {
       icon: "success",
       title: "Saved successfully",
       // text: "You clicked the button!",
-    }).then(() => navigate("#"));
+    }).then(() => navigate("/seriui/escalate-dashboard"));
   };
   const saveError = (message) => {
     let errorMessage;

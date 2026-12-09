@@ -25,6 +25,7 @@ import Menu from "./Menu";
 import OverdueCocoonAlert from "./OverdueCocoonAlert";
 import InspectionAlert from "./InspectionAlert";
 import CrcSaleExceptionAlert from "./CrcSaleExceptionAlert";
+import ReelerIncentiveAlert from "./ReelerIncentiveAlert";
 
 import ToggleSidebar from "../Toggle/Sidebar";
 import ToggleNavbar from "../Toggle/Navbar";
@@ -526,6 +527,8 @@ function Header({ show, ...props }) {
                   <InspectionAlert />
                   {/* SV-019: inconsistent CRC sale records in the officer's TSC / taluk / district / division */}
                   <CrcSaleExceptionAlert />
+                  {/* SV-025: reeler's own incentive application status / intimation (only for reeler logins) */}
+                  <ReelerIncentiveAlert />
 
                   <QuickNavItem>
                     <span

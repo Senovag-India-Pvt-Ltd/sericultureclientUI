@@ -336,8 +336,15 @@ const [HelpDesks, setHelpDesks] = useState({});
         hdStatusId: 3,
       };
     } else {
+      // Also record who it was escalated to in assignedTo, so the SLA log and history show it.
+      const escalatedUser = escalateListData.find(
+        (u) => String(u.userMasterId) === String(raiseTicket.userMasterId)
+      );
       escalateDetails = {
         hdStatusId: 5,
+        ...(escalatedUser && {
+          assignedTo: escalatedUser.username || escalatedUser.firstName,
+        }),
       };
     }
     api
