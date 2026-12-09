@@ -404,6 +404,7 @@ function Menu() {
     Inspection_Supply_of_Disinfectants_to_Farmers: false,
     Inspection_Implementation_of_MGNREGA: false,
     Inspection_Download_Inspection_Mobile_App: false,
+    Inspection_Geo_Mismatch_Review: false,
     Inspection_Daily_Target_Allocation: false,
     Inspection_Daily_Target_Achievement: false,
 
@@ -1074,6 +1075,8 @@ function Menu() {
           updatedShowMenu[key] = true;
         }
       });
+      // IN-013: the senior location audit is shown only to roles that hold its own permission
+      updatedShowMenu.Inspection_Geo_Mismatch_Review = data.includes("Inspection_Geo_Mismatch_Review");
     }
     if (data.includes("Training")) {
       Object.keys(updatedShowMenu).forEach((key) => {
@@ -4240,6 +4243,14 @@ function Menu() {
                 <MenuItemLink
                   text={t("Implementation of MGNREGA")}
                   to="/seriui/mgnerga-scheme"
+                />
+              </MenuItem>
+            ) : null}
+            {showMenu.Inspection_Geo_Mismatch_Review ? (
+              <MenuItem>
+                <MenuItemLink
+                  text={t("Inspection Location Audit")}
+                  to="/seriui/inspection-geo-audit"
                 />
               </MenuItem>
             ) : null}

@@ -5388,18 +5388,22 @@ const allowedSchemes = [
             <button
               style={{
                 ..._btnBase,
-                background: ksrsacFlags[row.applicationDocumentId]?.ksrsacStatus === "MISMATCH" ? "#c43257" : "#b45309",
+                background: ksrsacFlags[row.applicationDocumentId]?.ksrsacStatus === "MISMATCH"
+                  || ksrsacFlags[row.applicationDocumentId]?.geoOpenFlags > 0 ? "#c43257" : "#b45309",
                 color: "#fff",
               }}
               onClick={() => navigateTo(`/seriui/pre-inspection-photos/${row.applicationDocumentId}`)}
               title={
-                ksrsacFlags[row.applicationDocumentId]?.ksrsacStatus === "MISMATCH"
-                  ? t("KSRSAC: a photo location does not match the survey parcel")
-                  : t("Pre-inspection corner and centre photos")
+                ksrsacFlags[row.applicationDocumentId]?.geoOpenFlags > 0
+                  ? t("Post-inspection location is outside the survey boundary - awaiting senior review")
+                  : ksrsacFlags[row.applicationDocumentId]?.ksrsacStatus === "MISMATCH"
+                    ? t("KSRSAC: a photo location does not match the survey parcel")
+                    : t("Inspection corner, centre and location photos")
               }
             >
               📷 {t("Photos")}
               {ksrsacFlags[row.applicationDocumentId]?.ksrsacStatus === "MISMATCH" ? " · KSRSAC ⚠" : ""}
+              {ksrsacFlags[row.applicationDocumentId]?.geoOpenFlags > 0 ? ` · ${t("Location")} ⚠` : ""}
             </button>
           )}
         </div>
