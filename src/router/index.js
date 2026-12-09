@@ -906,6 +906,7 @@ import InspectionTypeView from "../pages/masters/inspection-type/InspectionTypeV
 import InspectionTypeEdit from "../pages/masters/inspection-type/InspectionTypeEdit";
 import DashboardReportList from "../pages/services-module/application-component/DashboardReportList";
 import PreInspectionPhotos from "../pages/services-module/application-component/PreInspectionPhotos";
+import InspectionGeoAudit from "../pages/Inspection/InspectionGeoAudit";
 import WithoutFruitsIdStakeHolderEdit from "../pages/stake-holder/WithoutFruitsIdStakeHolderEdit";
 import Spacing from "../pages/masters/spacing/Spacing";
 import SpacingEdit from "../pages/masters/spacing/SpacingEdit";
@@ -1929,6 +1930,7 @@ function Router() {
               path="pre-inspection-photos/:applicationId"
               element={<PreInspectionPhotos />}
             />
+            <Route path="inspection-geo-audit" element={<InspectionGeoAudit />} />
             <Route
               path="multiple-sanction-order-list"
               element={<MultipleSanctionOrder />}

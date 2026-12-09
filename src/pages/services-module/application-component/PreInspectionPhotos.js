@@ -7,6 +7,7 @@ import Layout from "../../../layout/default";
 import Block from "../../../components/Block/Block";
 import { Icon } from "../../../components";
 import api from "../../../services/auth/api";
+import NeighbourNotice from "./NeighbourNotice";
 
 // IN-009: pre-inspection photos of a land subsidy case - the four boundary corners (NE, NW, SE, SW) and the centre
 // of every survey parcel, each stamped with the GPS position and the compass direction the camera faced. Made for
@@ -14,7 +15,13 @@ import api from "../../../services/auth/api";
 // Backend: dbt /v1/pre-inspection-photo/* ; the case cannot leave pre-inspection until every parcel is complete.
 
 const baseURLDBT = process.env.REACT_APP_API_BASE_URL_DBT;
-const ROLE_LABEL = { NE: "North-East corner", NW: "North-West corner", SE: "South-East corner", SW: "South-West corner", CENTRE: "Centre" };
+const ROLE_LABEL = { NE: "North-East corner", NW: "North-West corner", SE: "South-East corner", SW: "South-West corner", CENTRE: "Centre", POST: "Post-inspection location" };
+
+// IN-013: the post-inspection point compared with the boundary of the pre-inspection corners
+const BOUNDARY_LABEL = { INSIDE: "Inside the survey boundary", WITHIN_TOLERANCE: "Just outside (within GPS tolerance)", OUTSIDE: "Outside the survey boundary", NO_BOUNDARY: "Not checked (no pre-inspection boundary)" };
+const BOUNDARY_TONE = { INSIDE: "ok", WITHIN_TOLERANCE: "info", OUTSIDE: "bad", NO_BOUNDARY: "warn" };
+const FLAG_LABEL = { OPEN: "Awaiting senior review", OVERRIDDEN: "Accepted by senior (override)", REINSPECT: "Sent back for re-inspection", SUPERSEDED: "Replaced by a newer point" };
+const FLAG_TONE = { OPEN: "bad", OVERRIDDEN: "ok", REINSPECT: "warn", SUPERSEDED: "info" };
 const GRID = ["NW", null, "NE", null, "CENTRE", null, "SW", null, "SE"];
 const DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const MAX_EDGE = 1600;
@@ -56,6 +63,15 @@ const styles = `
   .pip-ks.MATCH { background:#e9f8ef; color:#18794e; } .pip-ks.MISMATCH { background:#fdecef; color:#c43257; }
   .pip-ks.NOT_CHECKED, .pip-ks.NO_REFERENCE { background:#fff4e5; color:#b26a00; }
   .pip-ksmsg { font-size:.78rem; color:#8f1d3a; background:#fdf0f3; margin:0 12px 8px; border-radius:8px; padding:6px 10px; }
+  .pip-post { margin:0 12px 12px; border:1px solid #dbe6f3; border-radius:12px; background:#fbfdff; padding:10px 12px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; }
+  .pip-post .ttl { font-size:.74rem; font-weight:800; color:#174f86; text-transform:uppercase; letter-spacing:.03em; width:100%; }
+  .pip-post .shot { width:150px; border:2px solid #c4d8ee; border-radius:10px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+  .pip-post .shot img { width:100%; height:92px; object-fit:cover; display:block; background:#e9eef5; }
+  .pip-post .shot .pip-take { min-height:110px; }
+  .pip-post .res { flex:1; min-width:220px; font-size:.8rem; color:#364a63; }
+  .pip-post .res .line { margin-bottom:4px; }
+  .pip-flag { border:1px solid #e3eaf3; border-radius:8px; padding:6px 8px; margin-top:6px; background:#fff; font-size:.76rem; }
+  .pip-flag b { color:#1f2d3d; } .pip-flag .why { color:#4a5568; margin-top:2px; white-space:pre-wrap; }
   .pip-modal-img { width:100%; max-height:55vh; object-fit:contain; border-radius:10px; background:#111; }
   .pip-kv { display:flex; justify-content:space-between; gap:10px; font-size:.86rem; padding:5px 0; border-bottom:1px dashed #e6eef7; }
   .pip-kv span { color:#6b7a8c; } .pip-kv b { text-align:right; }
@@ -293,6 +309,19 @@ function PreInspectionPhotos() {
       setPending(null);
       load();
       const saved = res.data?.content;
+      if (saved?.role === "POST") {
+        if (saved.boundaryStatus === "OUTSIDE") {
+          Swal.fire({
+            icon: "warning",
+            title: t("Location is outside the survey boundary"),
+            text: t("The point is {{m}} m outside the boundary from the pre-inspection corner photos. The case is flagged for senior review and cannot move on until a senior officer decides.", { m: saved.boundaryDistanceM }),
+            customClass: swalClass,
+          });
+        } else if (saved.boundaryStatus === "NO_BOUNDARY") {
+          Swal.fire({ icon: "info", title: t("Location saved"), text: t("This parcel has no pre-inspection boundary (fewer than 3 corner photos), so the location could not be compared."), customClass: swalClass });
+        }
+        return;
+      }
       if (saved?.ksrsacStatus === "MISMATCH") {
         Swal.fire({ icon: "warning", title: t("Location does not match the survey parcel (KSRSAC)"), text: saved.ksrsacMessage, customClass: swalClass });
       } else if (saved?.ksrsacStatus === "NOT_CHECKED") {
@@ -356,7 +385,7 @@ function PreInspectionPhotos() {
       <Block.Head>
         <div className="pip-head">
           <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-            <h2>{t("Pre-Inspection Photos")}</h2>
+            <h2>{data?.postCaptureAllowed ? t("Inspection Photos and Location") : t("Pre-Inspection Photos")}</h2>
             <Button size="sm" variant="light" onClick={() => navigate(-1)}><Icon name="arrow-left" /> <span>{t("Back")}</span></Button>
           </div>
           {data && (
@@ -380,9 +409,17 @@ function PreInspectionPhotos() {
             {!secure && data.captureAllowed && (
               <div className="pip-alert warn"><Icon name="alert-circle" /> {t("This page is not opened over https, so the phone will not share GPS or compass. Open e-Reshme over https to take photos.")}</div>
             )}
-            {!data.captureAllowed && (
+            {!data.captureAllowed && !data.postCaptureAllowed && (
               <div className="pip-alert warn"><Icon name="info-fill" /> {t("The case is not at a pre-inspection stage. Photos can be viewed but not taken or changed.")}</div>
             )}
+            {data.postCaptureAllowed && (
+              <div className="pip-alert warn"><Icon name="info-fill" /> {t("Post-inspection: take the location point inside each survey parcel. It is compared with the boundary of the pre-inspection corner photos (tolerance {{m}} m).", { m: data.geoToleranceMeters })}</div>
+            )}
+            {data.geoBlock && (
+              <div className="pip-alert bad"><Icon name="alert-circle-fill" /> {data.geoBlock}</div>
+            )}
+            {/* IN-015: notice to adjoining sericulturists before the site inspection */}
+            {data.landSubsidyCase && <NeighbourNotice applicationId={applicationId} />}
 
             <div className="pip-bar">
               {!data.landSubsidyCase ? (
@@ -490,6 +527,50 @@ function PreInspectionPhotos() {
                 {(parcel.warnings || []).map((w, i) => (
                   <div className="pip-warn" key={i}><Icon name="alert-circle" /> {w}</div>
                 ))}
+                {(data.postCaptureAllowed || parcel.post || (parcel.geoFlags || []).length > 0) && (
+                  <div className="pip-post">
+                    <div className="ttl"><Icon name="map-pin" /> {t("Post-inspection location")}</div>
+                    <div className="shot">
+                      {parcel.post ? (
+                        <>
+                          <PhotoThumb photoId={parcel.post.photoId} />
+                          {data.postCaptureAllowed && (
+                            <div className="actions p-1"><Button size="sm" variant="outline-primary" className="w-100" onClick={() => openCamera(parcel, "POST")}>{t("Retake")}</Button></div>
+                          )}
+                        </>
+                      ) : data.postCaptureAllowed ? (
+                        <button type="button" className="pip-take" onClick={() => openCamera(parcel, "POST")}><Icon name="camera" /> {t("Take location point")}</button>
+                      ) : (
+                        <div className="pip-take" style={{ color: "#9aa8b8" }}>{t("Not taken")}</div>
+                      )}
+                    </div>
+                    <div className="res">
+                      {!parcel.hasBoundary && (
+                        <div className="line"><span className="pip-pill warn">{t("No pre-inspection boundary for this parcel - the location cannot be compared")}</span></div>
+                      )}
+                      {parcel.post && (
+                        <>
+                          <div className="line">
+                            <span className={`pip-pill ${BOUNDARY_TONE[parcel.post.boundaryStatus] || "info"}`}>
+                              {t(BOUNDARY_LABEL[parcel.post.boundaryStatus] || parcel.post.boundaryStatus || "-")}
+                              {parcel.post.boundaryStatus === "OUTSIDE" || parcel.post.boundaryStatus === "WITHIN_TOLERANCE" ? ` · ${parcel.post.boundaryDistanceM} m` : ""}
+                            </span>
+                          </div>
+                          <div className="line">{Number(parcel.post.latitude).toFixed(6)}, {Number(parcel.post.longitude).toFixed(6)}{parcel.post.accuracyM != null ? ` ±${Math.round(parcel.post.accuracyM)} m` : ""} · {parcel.post.uploadedBy || ""}</div>
+                        </>
+                      )}
+                      {(parcel.geoFlags || []).map((f) => (
+                        <div className="pip-flag" key={f.id}>
+                          <span className={`pip-pill ${FLAG_TONE[f.status] || "info"}`}>{t(FLAG_LABEL[f.status] || f.status)}</span>{" "}
+                          <b>{f.distanceOutsideM} m {t("outside")}</b>
+                          {f.repeatCount > 0 && <span className="pip-pill bad ms-1">{t("Repeat mismatch")} #{f.repeatCount + 1}</span>}
+                          <div className="why">{t("Taken by")} {f.raisedByUsername || "-"}{f.reviewedByUsername ? ` · ${t("Reviewed by")} ${f.reviewedByUsername}` : ""}</div>
+                          {f.reviewReason && <div className="why">{t("Reason")}: {f.reviewReason}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </>
