@@ -1459,6 +1459,12 @@ const getIdList = (farmerId) => {
 
     );
 
+    const head = await response.data.slice(0, 5).text();
+    if (!head.startsWith("%PDF")) {
+      const msg = await response.data.text();
+      Swal.fire({ icon: "warning", title: t("Unable to download Fitness Certificate"), text: msg || t("No Data Found") });
+      return;
+    }
     const file = new Blob([response.data], { type: "application/pdf" });
     const fileURL = URL.createObjectURL(file);
 
@@ -1466,6 +1472,12 @@ const getIdList = (farmerId) => {
 
   } catch (error) {
     console.error("Error downloading file:", error);
+    let msg = "";
+    try {
+      const b = error?.response?.data;
+      if (b instanceof Blob) msg = await b.text();
+    } catch (_) {}
+    Swal.fire({ icon: "warning", title: t("Unable to download Fitness Certificate"), text: msg || t("Please try again later.") });
   } finally {
     setDownloadingFcIds((prev) => {
       const next = new Set(prev);
