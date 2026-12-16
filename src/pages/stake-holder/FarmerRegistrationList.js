@@ -55,6 +55,7 @@ function FarmerRegistrationList() {
           params: {
             districtId: data.districtId || 0,
             talukId: data.talukId || 0,
+            hobliId: hobliData.hobliId || 0,
             villageId: data.villageId || 0,
             tscMasterId: data.tscMasterId || 0,
             casteId: data.casteId || 0,
@@ -91,6 +92,7 @@ function FarmerRegistrationList() {
           params: {
             districtId: data.districtId || 0,
             talukId: data.talukId || 0,
+            hobliId: hobliData.hobliId || 0,
             villageId: data.villageId || 0,
             tscMasterId: data.tscMasterId || 0,
             casteId: data.casteId || 0,
@@ -133,6 +135,7 @@ function FarmerRegistrationList() {
           params: {
             districtId: data.districtId || 0,
             talukId: data.talukId || 0,
+            hobliId: hobliData.hobliId || 0,
             villageId: data.villageId || 0,
             tscMasterId: data.tscMasterId || 0,
             casteId: data.casteId || 0,

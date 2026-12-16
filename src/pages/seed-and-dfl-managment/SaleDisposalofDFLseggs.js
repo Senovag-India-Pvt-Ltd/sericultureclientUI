@@ -1,7 +1,7 @@
 import { Card, Form, Row, Col, Button, Modal } from "react-bootstrap";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import Layout from "../../layout/default";
 import Block from "../../components/Block/Block";
@@ -208,6 +208,8 @@ function SaleDisposalofDFLseggs() {
       expectedDateOfHatching: formattedExpectedDateOfHatching,
       expectedDeliveryDate:
         data.userType === "farm" ? formatDate(data.expectedDeliveryDate) : "",
+      // opened from Farmer Indent → Assign DFLs: this sale fulfils that indent
+      farmerIndentId: fiPrefill?.indentId && data.fruitsId === fiPrefill.fruitsId ? fiPrefill.indentId : null,
     };
 
     // Check if userType is 'discard'
@@ -261,6 +263,10 @@ function SaleDisposalofDFLseggs() {
         .then((response) => {
           if (response.data.error) {
             saveError(response.data.message);
+          } else if (payload.farmerIndentId) {
+            // DFLs issued against the indent: back to Farmer Indent → Assigned DFLs
+            Swal.fire({ icon: "success", title: t("Saved successfully"), text: `${t("Invoice Number")} ${response.data.invoice_no}` })
+              .then(() => navigate("/seriui/farmer-indent/assigned-dfls"));
           } else {
             saveSuccess(response.data.invoice_no);
             setData({
@@ -374,6 +380,22 @@ function SaleDisposalofDFLseggs() {
         });
     }
   };
+
+  // Opened from Farmer Indent → Assign DFLs: pre-fill the farmer and load the name
+  const { state: fiPrefill } = useLocation();
+  const navigate = useNavigate();
+  const fiPrefillDone = useRef(false);
+  useEffect(() => {
+    if (fiPrefill?.fruitsId) {
+      setData((prev) => ({ ...prev, userType: "farmer", fruitsId: fiPrefill.fruitsId, numberOfDflsDisposed: fiPrefill.numberOfDfls || prev.numberOfDflsDisposed }));
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (fiPrefill?.fruitsId && !fiPrefillDone.current && data.fruitsId === fiPrefill.fruitsId) {
+      fiPrefillDone.current = true;
+      search({ currentTarget: { checkValidity: () => true }, preventDefault: () => {}, stopPropagation: () => {} });
+    }
+  }, [data.fruitsId]); // eslint-disable-line react-hooks/exhaustive-deps
 
    // to get Race
     const [externalListData, setExternalListData] = useState([]);
@@ -829,6 +851,7 @@ function SaleDisposalofDFLseggs() {
                               showYearDropdown
                               dropdownMode="select"
                               dateFormat="dd/MM/yyyy"
+                              portalId="seri-datepicker-portal"
                               className="form-control"
                               // required
                             />
@@ -1238,6 +1261,7 @@ function SaleDisposalofDFLseggs() {
                             showYearDropdown
                             dropdownMode="select"
                             dateFormat="dd/MM/yyyy"
+                            portalId="seri-datepicker-portal"
                             className="form-control"
                             // required
                           />
@@ -1261,6 +1285,7 @@ function SaleDisposalofDFLseggs() {
                             showYearDropdown
                             dropdownMode="select"
                             dateFormat="dd/MM/yyyy"
+                            portalId="seri-datepicker-portal"
                             className="form-control"
                             required
                           />
@@ -1284,6 +1309,7 @@ function SaleDisposalofDFLseggs() {
                             showYearDropdown
                             dropdownMode="select"
                             dateFormat="dd/MM/yyyy"
+                            portalId="seri-datepicker-portal"
                             className="form-control"
                             required
                           />

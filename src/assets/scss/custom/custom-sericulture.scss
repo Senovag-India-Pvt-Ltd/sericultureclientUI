@@ -372,3 +372,40 @@
   color: #0a4d8a;
   transform: none;
 }
+
+// ---------------------------------------------------------------------------
+// Date picker calendar must never be clipped.
+// Many pages round their cards / modals / tables with `overflow: hidden`
+// (e.g. `.sh-form-wrap .card`), which cut the react-datepicker calendar off
+// below the card edge. Only while a calendar is open, the containers that hold
+// it let it overflow, and the calendar sits above the following content.
+// ---------------------------------------------------------------------------
+.card,
+.card-body,
+.sh-form-wrap,
+.sh-data-wrap,
+.sh-section-card,
+.sh-list-card,
+.sh-detail-grid,
+.modal-content,
+.modal-body,
+.sh-modal-content,
+.table,
+table,
+[style*="overflow: hidden"],
+[style*="overflow:hidden"] {
+  &:has(.react-datepicker-popper) {
+    overflow: visible !important;
+  }
+}
+
+.card:has(.react-datepicker-popper),
+.sh-section-card:has(.react-datepicker-popper),
+.sh-list-card:has(.react-datepicker-popper) {
+  position: relative;
+  z-index: 20;
+}
+
+.react-datepicker-popper {
+  z-index: 1080 !important;
+}

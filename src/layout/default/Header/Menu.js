@@ -367,6 +367,7 @@ function Menu() {
     GardenManagement_Distribution_Farmers: false,
 
     ChawkiManagement: false,
+    FarmerIndent: false,
     ChawkiManagement_ChawkiManagement: false,
     ChawkiManagement_CRC_Sale_Exceptions: false,
 
@@ -389,6 +390,10 @@ function Menu() {
     TargetSetting_Allocate_Reeling_Wise_Scheme_Target: false,
     TargetSetting_Allocate_User_Hierarchy_Mapping: false,
     TargetSetting_Allocate_Direct_And_All_Reportee_Details: false,
+    TargetSetting_Allocate_Target_Freeze: false,
+    TargetSetting_Allocate_Target_Distribution: false,
+    TargetSetting_Allocate_Mgnrega_Nmr: false,
+    TargetSetting_Allocate_Mgnrega_Progress: false,
 
 
     TargetSetting_Achievement: false,
@@ -3404,6 +3409,24 @@ function Menu() {
                     {showMenu.Market_Fitness_Edit ? (
                       <MenuItem>
                         <MenuItemLink
+                          text={t("Fitness Certificate Add")}
+                          to="/seriui/fitness-certificate-add"
+                        />
+                      </MenuItem>
+                    ) : null}
+
+                    {showMenu.Market_Crop_Inspection_Edit ? (
+                      <MenuItem>
+                        <MenuItemLink
+                          text={t("Crop Inspection Add")}
+                          to="/seriui/crop-inspection-add"
+                        />
+                      </MenuItem>
+                    ) : null}
+
+                    {showMenu.Market_Fitness_Edit ? (
+                      <MenuItem>
+                        <MenuItemLink
                           text={t(
                             "Fitness Certificate Edit"
                           )}
@@ -3926,6 +3949,50 @@ function Menu() {
         </MenuItem>
       ) : null}
 
+      {/* Farmer Indent – visible in local development; in production enable with map code "FarmerIndent" */}
+      {showMenu.FarmerIndent || process.env.NODE_ENV === "development" ? (
+        <MenuItem sub>
+          <MenuItemLink
+            text={t("Farmer Indent")}
+            onClick={menuToggle}
+            onMouseEnter={menuHover}
+            sub
+          />
+          <MenuSub>
+            <MenuItem>
+              <MenuItemLink text={t("Grainage Dashboard")} to="/seriui/farmer-indent/dashboard" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Farmer List")} to="/seriui/farmer-indent/farmer-list" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Indent Management")} to="/seriui/farmer-indent/indents" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Assigned DFLs")} to="/seriui/farmer-indent/assigned-dfls" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Stage-wise Crop")} to="/seriui/farmer-indent/stage-wise-crop" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Fitness Certificate")} to="/seriui/farmer-indent/fitness-certificate" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Crop Failure")} to="/seriui/farmer-indent/crop-failure" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Harvest Details")} to="/seriui/farmer-indent/harvest" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Cancelled Indents / Assigned DFLs")} to="/seriui/farmer-indent/cancelled" />
+            </MenuItem>
+            <MenuItem>
+              <MenuItemLink text={t("Crop Inspection")} to="/seriui/farmer-indent/crop-inspection" />
+            </MenuItem>
+          </MenuSub>
+        </MenuItem>
+      ) : null}
+
       {showMenu.ChawkiManagement ? (
         <MenuItem sub>
           {showMenu.ChawkiManagement ? (
@@ -4108,6 +4175,31 @@ function Menu() {
                       <MenuItemLink
                         text={t("Reeling TSC Wise Scheme Target Setting")}
                         to="/seriui/reeling-tsc-wise-scheme-target-setting"
+                      />
+                    </MenuItem>
+                  ) : null}
+
+                  {showMenu.TargetSetting_Allocate_Target_Freeze ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("Target Freeze & Change History")}
+                        to="/seriui/target-freeze"
+                      />
+                    </MenuItem>
+                  ) : null}
+                  {showMenu.TargetSetting_Allocate_Target_Distribution ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("Target Distribution Method")}
+                        to="/seriui/target-distribution"
+                      />
+                    </MenuItem>
+                  ) : null}
+                  {showMenu.TargetSetting_Allocate_Mgnrega_Nmr ? (
+                    <MenuItem>
+                      <MenuItemLink
+                        text={t("MGNREGA NMR")}
+                        to="/seriui/mgnrega-nmr"
                       />
                     </MenuItem>
                   ) : null}
