@@ -579,6 +579,9 @@ import FiHarvestDetails from "../pages/farmer-indent/FiHarvestDetails";
 import FiGrainageDashboard from "../pages/farmer-indent/FiGrainageDashboard";
 import FiCropFailure from "../pages/farmer-indent/FiCropFailure";
 import FiCancelled from "../pages/farmer-indent/FiCancelled";
+import FiIndentReport from "../pages/farmer-indent/FiIndentReport";
+import FiAssignedDflsReport from "../pages/farmer-indent/FiAssignedDflsReport";
+import FiHarvestReport from "../pages/farmer-indent/FiHarvestReport";
 import Tsc from "../pages/masters/tsc/TscMaster";
 import TscList from "../pages/masters/tsc/TscMasterList";
 import TscEdit from "../pages/masters/tsc/TscMasterEdit";
@@ -1529,6 +1532,9 @@ function Router() {
             <Route path="farmer-indent/dashboard" element={<FiGrainageDashboard />} />
             <Route path="farmer-indent/crop-failure" element={<FiCropFailure />} />
             <Route path="farmer-indent/cancelled" element={<FiCancelled />} />
+            <Route path="farmer-indent/indent-report" element={<FiIndentReport />} />
+            <Route path="farmer-indent/assigned-dfls-report" element={<FiAssignedDflsReport />} />
+            <Route path="farmer-indent/harvest-report" element={<FiHarvestReport />} />
             <Route
               path="stake-holder-registration"
               element={<StakeHolderRegister />}
