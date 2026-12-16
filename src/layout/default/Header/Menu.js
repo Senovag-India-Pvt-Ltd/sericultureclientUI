@@ -3989,6 +3989,20 @@ function Menu() {
             <MenuItem>
               <MenuItemLink text={t("Crop Inspection")} to="/seriui/farmer-indent/crop-inspection" />
             </MenuItem>
+            <MenuItem sub>
+              <MenuItemLink text={t("Reports")} onClick={menuToggle} onMouseEnter={menuHover} sub />
+              <MenuSub>
+                <MenuItem>
+                  <MenuItemLink text={t("Indent Report")} to="/seriui/farmer-indent/indent-report" />
+                </MenuItem>
+                <MenuItem>
+                  <MenuItemLink text={t("Assigned DFLs Report")} to="/seriui/farmer-indent/assigned-dfls-report" />
+                </MenuItem>
+                <MenuItem>
+                  <MenuItemLink text={t("Harvest Report")} to="/seriui/farmer-indent/harvest-report" />
+                </MenuItem>
+              </MenuSub>
+            </MenuItem>
           </MenuSub>
         </MenuItem>
       ) : null}

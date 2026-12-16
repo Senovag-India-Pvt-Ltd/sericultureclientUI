@@ -330,6 +330,55 @@ export const fiSwal = Swal.mixin({
 export const fiToast = (title, icon = "success") =>
   Swal.fire({ toast: true, position: "top-end", timer: 2200, showConfirmButton: false, icon, title, customClass: { popup: "fi-swal" } });
 
+// Report Excel in the department's format: title row over all columns, one
+// header row, one row per record. cols = [{ label, width (Excel chars), value(row), num }].
+// UTF-8 HTML workbook keeps Kannada readable; text cells are forced to text so
+// FID / mobile numbers are not turned into 9.9E+09.
+const xlEsc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Report export labels follow the department format ("S No.", "Farmer Id", "Dfls")
+// while the screen's translation keys say "S.No", "Farmer ID", "DFLs": try each
+// spelling so Excel / PDF headings switch to Kannada exactly like the screen.
+export function trLabel(t, label) {
+  const keys = [label.replace("S No.", "S.No").replace(/\bId\b/, "ID").replace(/Dfls/g, "DFLs"), label, label.replace(/Dfls/g, "DFLS")];
+  for (const k of keys) {
+    const v = t(k);
+    if (v && v !== k) return v;
+  }
+  return label;
+}
+
+// Export columns in the current language; tr: true also translates the cell value.
+export const translateCols = (t, cols) =>
+  cols.map((c) => ({ ...c, label: trLabel(t, c.label), value: c.tr ? (r) => { const v = c.value(r); return v ? t(v) : v; } : c.value }));
+
+export function exportReportExcel(title, sheetName, cols, rows) {
+  const px = (w) => Math.round(w * 7 + 5);
+  const colTags = cols.map((c) => `<col width="${px(c.width)}" style="width:${px(c.width)}px">`).join("");
+  const titleRow = `<tr><td colspan="${cols.length}" class="title">${xlEsc(title)}</td></tr>`;
+  const head = `<tr>${cols.map((c) => `<th>${xlEsc(c.label)}</th>`).join("")}</tr>`;
+  const body = rows.map((r) => `<tr>${cols.map((c) => {
+    const v = c.value(r);
+    return c.num && v !== null && v !== undefined && v !== "" ? `<td class="n">${xlEsc(v)}</td>` : `<td class="t">${xlEsc(v)}</td>`;
+  }).join("")}</tr>`).join("");
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">
+    <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>${xlEsc(sheetName)}</x:Name>
+    <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+    <style>
+      table{border-collapse:collapse;font-family:Calibri,"Noto Sans Kannada",sans-serif;font-size:11pt}
+      td,th{border:.5pt solid #bfbfbf;padding:2px 4px;vertical-align:bottom}
+      .title{font-weight:bold;text-align:center;font-size:11pt;border:none}
+      th{font-weight:bold;background:#d9d9d9;text-align:left}
+      .t{mso-number-format:"\\@";text-align:left} .n{mso-number-format:General;text-align:right}
+    </style></head>
+    <body><table>${colTags}${titleRow}${head}${body}</table></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: "application/vnd.ms-excel;charset=utf-8" }));
+  a.download = `${String(title).replace(/[\\/:*?"<>|]+/g, " ").trim() || "report"}.xls`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  fiToast(`${rows.length} rows exported`);
+}
+
 // Ask for a reason (select + remarks) – used for cancel / discard
 export async function askReason(title, reasons, confirmText) {
   const opts = reasons.map((r) => `<option value="${r}">${r}</option>`).join("");
@@ -401,7 +450,7 @@ export function printRows(title, subtitle, columns, rows, asPdf) {
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escHtml(title)}</title>
     <style>
       body{font-family:"Segoe UI",Roboto,"Noto Sans Kannada",Arial,sans-serif;color:#1f2d3d;margin:18px}
-      h2{margin:0;color:#0d4f8a;font-size:18px} p{margin:2px 0 12px;color:#6b7a8c;font-size:12px}
+      h2{margin:0;color:#0d4f8a;font-size:18px;text-align:center} p{margin:2px 0 12px;color:#6b7a8c;font-size:12px;text-align:center}
       .hint{background:#eef5fc;border:1px solid #dbe6f3;border-radius:8px;padding:6px 10px;font-size:12px;color:#1e67a8;margin-bottom:10px}
       table{border-collapse:collapse;width:100%;font-size:11px} th{background:#1e67a8;color:#fff;text-align:left}
       th,td{border:1px solid #c9d6e6;padding:5px 6px;vertical-align:top} tr:nth-child(even) td{background:#f5f9fe}
@@ -422,12 +471,22 @@ const readPerPage = () => {
 
 export const snoColumn = (t) => ({ name: t("S.No"), width: "88px", selector: (r) => r.__sno, sortable: true, cell: (r) => <span className="fi-sno">{r.__sno}</span> });
 
-export function FiTable({ columns, data, exportCols, fileName, title, subtitle = "", empty, emptyIcon = "inbox", conditionalRowStyles }) {
+// onExcel(rows): replaces the default Excel export (report with its own layout)
+// toolbarRight: extra content at the right of the toolbar (e.g. a search box)
+// showCopy: false hides the Copy button
+// onPdf(rows, subtitle): downloads a server-made PDF instead of opening the print view
+export function FiTable({ columns, data, exportCols, fileName, title, subtitle = "", empty, emptyIcon = "inbox", conditionalRowStyles, onExcel, onPdf, toolbarRight, showCopy = true }) {
   const { t } = useTranslation();
   const s = useFiStore();
   const [perPage, setPerPage] = useState(readPerPage);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const rows = useMemo(() => data.map((r, i) => ({ ...r, __sno: i + 1 })), [data]);
   const sub = subtitle || `${s.grainage?.name || ""} · ${new Date().toLocaleDateString("en-GB")}`;
+  const makePdf = async () => {
+    if (!onPdf) { printRows(title, sub, exportCols, rows, true); return; }
+    setPdfBusy(true);
+    try { await onPdf(rows, sub); } finally { setPdfBusy(false); }
+  };
   const changePerPage = (n) => {
     setPerPage(n);
     try { localStorage.setItem(PER_PAGE_KEY, String(n)); } catch (e) { /* private mode */ }
@@ -444,12 +503,13 @@ export function FiTable({ columns, data, exportCols, fileName, title, subtitle =
         </label>
         {exportCols && (
           <div className="fi-tools" role="group" aria-label={t("Export")}>
-            <button type="button" onClick={() => copyRows(exportCols, rows)}><Icon name="copy" /> {t("Copy")}</button>
-            <button type="button" onClick={() => exportExcel(fileName, title, exportCols, rows)}><Icon name="file-xls" /> {t("Excel")}</button>
-            <button type="button" onClick={() => printRows(title, sub, exportCols, rows, true)}><Icon name="file-pdf" /> {t("PDF")}</button>
+            {showCopy && <button type="button" onClick={() => copyRows(exportCols, rows)}><Icon name="copy" /> {t("Copy")}</button>}
+            <button type="button" onClick={() => (onExcel ? onExcel(rows) : exportExcel(fileName, title, exportCols, rows))}><Icon name="file-xls" /> {t("Excel")}</button>
+            <button type="button" onClick={makePdf} disabled={pdfBusy}>{pdfBusy ? <Spinner animation="border" size="sm" /> : <Icon name="file-pdf" />} {t("PDF")}</button>
             <button type="button" onClick={() => printRows(title, sub, exportCols, rows, false)}><Icon name="printer" /> {t("Print")}</button>
           </div>
         )}
+        {toolbarRight}
       </div>
       <DataTable key={perPage} columns={[snoColumn(t), ...columns]} data={rows} customStyles={tableStyles} conditionalRowStyles={conditionalRowStyles}
         pagination paginationPerPage={perPage} paginationRowsPerPageOptions={[10, 25, 50, 100]} onChangeRowsPerPage={changePerPage}
