@@ -121,13 +121,14 @@ function toIndent(i) {
 
 function toAssignment(a) {
   // egg_sheet_numbers holds the sheet count on most entries
-  const sheets = /^\d+$/.test(str(a.eggSheetNumbers).trim()) ? Number(a.eggSheetNumbers) : null;
+  const sheets = /^\d+(\.\d+)?$/.test(str(a.eggSheetNumbers).trim()) ? Number(a.eggSheetNumbers) : null;
   return {
     id: a.id,
     indentId: a.indentId,
     fruitsId: a.fruitsId,
     lotNumber: str(a.lotNumber),
     race: str(a.race),
+    dflsType: str(a.dflsType), // Acid Treated | Hibernated
     eggSheetNumbers: str(a.eggSheetNumbers),
     sheetsAssigned: sheets,
     dflsAssigned: num(a.dflsAssigned) || 0,
@@ -281,6 +282,29 @@ export const fiActions = {
 };
 
 // ─── Derived data (joins used by the screens) ────────────────────────────
+// Report PDF drawn by seed-dfls from the rows on screen (same columns as Excel),
+// so the file downloads directly instead of going through the print dialog.
+export async function downloadReportPdf(title, subtitle, columns, rows, serialLabel) {
+  const body = {
+    title,
+    subtitle,
+    serialLabel,
+    columns: columns.map((c) => c.label),
+    rows: rows.map((r) => columns.map((c) => { const v = c.value(r); return v === null || v === undefined ? "" : String(v); })),
+  };
+  try {
+    const { data } = await api.post(FI_API + "report-pdf", body, { responseType: "blob" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
+    a.download = `${String(title).replace(/[\\/:*?"<>|]+/g, " ").trim() || "report"}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`${rows.length} rows exported`);
+  } catch (err) {
+    Swal.fire({ icon: "error", title: "PDF not generated", text: err?.message || "Please try again.", customClass: { popup: "fi-swal", confirmButton: "fi-swal-confirm" } });
+  }
+}
+
 export const farmerById = (s, id) => s.farmers.find((f) => f.id === id) || s.extraFarmers.find((f) => f.id === id);
 export const unitById = (id) => state.supplyUnits.find((u) => u.id === id);
 export const grainageById = (id) => (state.grainage && state.grainage.id === Number(id) ? state.grainage : null);
