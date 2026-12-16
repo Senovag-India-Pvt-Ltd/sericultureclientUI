@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import Layout from "../../../layout/default";
 import { Icon } from "../../../components";
 import api from "../../../services/auth/api";
-import { BASE, STATUS, errorText, fmt, isError, mapLink, styles, swal } from "./mobileSubsidyUi";
+import { BASE, STATUS, errorText, fmt, isError, mapLink, styles, swal, useClearFixedHeader } from "./mobileSubsidyUi";
 
 // SV-012: TSC inbox of subsidy cases started by field officers on mobile. Cases are routed to the TSC Geo Mapping
 // officer, else the beneficiary's TSC (administrators see all). Process = the existing Service Application page,
@@ -20,6 +20,7 @@ const ROUTING = {
 
 function MobileSubsidyCases() {
   const { t } = useTranslation();
+  const headerGapRef = useClearFixedHeader();
   const navigate = useNavigate();
   const [status, setStatus] = useState("SUBMITTED");
   const [q, setQ] = useState("");
@@ -69,7 +70,7 @@ function MobileSubsidyCases() {
   return (
     <Layout title={t("Mobile Subsidy Cases")}>
       <style>{styles}</style>
-      <div className="msc">
+      <div className="msc" ref={headerGapRef}>
         <div className="msc-hero tsc">
           <div className="msc-hero-icon"><Icon name="inbox" /></div>
           <div style={{ flex: "1 1 260px", position: "relative", zIndex: 1 }}>

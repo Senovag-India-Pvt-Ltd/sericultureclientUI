@@ -1,5 +1,29 @@
 // SV-012: shared helpers and styles of the mobile subsidy pages (field officer page, TSC inbox, Service Application card).
+import { useLayoutEffect, useRef } from "react";
 import Swal from "sweetalert2";
+
+// The fixed site header (brand bar + date strip + menu) is taller than the layout's fixed 100px offset,
+// so the top of the page hid under the menu. Measure the real header and push the page below it.
+export const useClearFixedHeader = () => {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const header = document.querySelector(".nk-header-fixed");
+    const fit = () => {
+      const el = ref.current;
+      if (!el || !header) return;
+      el.style.marginTop = "0px";
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const gap = header.offsetHeight + 12 - top;
+      el.style.marginTop = gap > 0 ? `${Math.ceil(gap)}px` : "0px";
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" && header ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(header);
+    window.addEventListener("resize", fit);
+    return () => { if (ro) ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
+  return ref;
+};
 
 export const BASE = (process.env.REACT_APP_API_BASE_URL_DBT || "") + "mobile-subsidy/";
 
@@ -32,17 +56,17 @@ export const STATUS = {
 export const styles = `
   .msc { --msc-primary:#1e67a8; --msc-ink:#1f2d3d; --msc-muted:#6b7a8c; --msc-line:#e3eaf3; --msc-soft:#f4f8fd; }
   .msc-hero { position:relative; overflow:hidden; display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:18px 20px; border-radius:16px; margin-bottom:14px;
-              background:linear-gradient(120deg,#0f5c4a 0%,#178a6c 50%,#2fb38c 100%); box-shadow:0 8px 24px rgba(15,92,74,.28); }
+              background:linear-gradient(120deg,#174f86 0%,#1e67a8 45%,#3b8dd6 100%); box-shadow:0 8px 24px rgba(23,79,134,.28); }
   .msc-hero.tsc { background:linear-gradient(120deg,#174f86 0%,#1e67a8 45%,#3b8dd6 100%); box-shadow:0 8px 24px rgba(23,79,134,.28); }
   .msc-hero:after { content:""; position:absolute; right:-60px; top:-80px; width:240px; height:240px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.18),rgba(255,255,255,0) 70%); }
   .msc-hero-icon { width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff; font-size:1.5rem; flex-shrink:0; }
   .msc-hero h2 { color:#fff !important; margin:0; font-size:1.3rem; font-weight:800; }
-  .msc-hero p { color:#e2f5ee; margin:4px 0 0; font-size:.85rem; }
+  .msc-hero p { color:#dceafa; margin:4px 0 0; font-size:.85rem; }
   .msc-hero.tsc p { color:#dceafa; }
   .msc-hero-side { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; position:relative; z-index:1; }
   .msc-net { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:5px 12px; font-size:.78rem; font-weight:800; background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); }
   .msc-net.off { background:#fff3cd; color:#8a5a00; border-color:#ffe29a; }
-  .msc-sync { border:none; border-radius:999px; padding:6px 14px; font-size:.78rem; font-weight:800; background:#fff; color:#0f5c4a; display:inline-flex; align-items:center; gap:6px; }
+  .msc-sync { border:none; border-radius:999px; padding:6px 14px; font-size:.78rem; font-weight:800; background:#fff; color:#174f86; display:inline-flex; align-items:center; gap:6px; }
   .msc-sync:disabled { opacity:.6; }
   .msc-card { background:#fff; border-radius:16px; box-shadow:0 4px 20px rgba(16,42,77,.10); overflow:hidden; margin-bottom:14px; }
   .msc-tabs { display:flex; gap:4px; padding:12px 14px 0; border-bottom:1px solid var(--msc-line); background:#fbfdff; overflow-x:auto; }
@@ -58,7 +82,7 @@ export const styles = `
   .msc-search .form-control { text-transform:uppercase; }
   .msc-btn { border-radius:12px !important; font-weight:800 !important; min-height:46px; display:inline-flex !important; align-items:center; justify-content:center; gap:6px; }
   .msc-btn-primary { background:linear-gradient(90deg,#1e67a8,#3b8dd6) !important; border:none !important; color:#fff !important; }
-  .msc-btn-go { background:linear-gradient(90deg,#178a6c,#2fb38c) !important; border:none !important; color:#fff !important; width:100%; font-size:1.02rem; }
+  .msc-btn-go { background:linear-gradient(90deg,#174f86,#1e67a8) !important; border:none !important; color:#fff !important; width:100%; font-size:1.02rem; }
   .msc-ben { border:1px solid var(--msc-line); border-radius:14px; padding:12px 14px; background:var(--msc-soft); margin:12px 0 16px; display:flex; gap:12px; align-items:flex-start; }
   .msc-ben .av { width:42px; height:42px; border-radius:50%; background:#1e67a8; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
   .msc-ben b { color:var(--msc-ink); } .msc-ben .ln { font-size:.8rem; color:#4a5568; }

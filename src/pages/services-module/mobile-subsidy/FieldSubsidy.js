@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Layout from "../../../layout/default";
 import { Icon } from "../../../components";
 import api from "../../../services/auth/api";
-import { BASE, STATUS, errorText, esc, fmt, isError, mapLink, styles, swal } from "./mobileSubsidyUi";
+import { BASE, STATUS, errorText, esc, fmt, isError, mapLink, styles, swal, useClearFixedHeader } from "./mobileSubsidyUi";
 import { QUEUE_EVENT, discard, enqueue, listQueued, newClientRef, syncQueued } from "./mobileSubsidyQueue";
 
 // SV-012: field officer page (phone-first). Look up the farmer / reeler by FRUITS ID, pick an eligible subsidy and
@@ -15,6 +15,7 @@ const initials = (n = "") => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).
 
 function FieldSubsidy() {
   const { t } = useTranslation();
+  const headerGapRef = useClearFixedHeader();
   const [tab, setTab] = useState("new");
   const [online, setOnline] = useState(navigator.onLine);
   const [queue, setQueue] = useState([]);
@@ -160,7 +161,7 @@ function FieldSubsidy() {
   return (
     <Layout title={t("Start Subsidy (Mobile)")}>
       <style>{styles}</style>
-      <div className="msc">
+      <div className="msc" ref={headerGapRef}>
         <div className="msc-hero">
           <div className="msc-hero-icon"><Icon name="mobile" /></div>
           <div style={{ flex: "1 1 220px", position: "relative", zIndex: 1 }}>
