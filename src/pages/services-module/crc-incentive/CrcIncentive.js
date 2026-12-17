@@ -90,6 +90,9 @@ function CrcIncentive() {
   const [subSchemes, setSubSchemes] = useState([]);
   const [crcs, setCrcs] = useState([]);
   const [subSchemeId, setSubSchemeId] = useState("");
+  const [schemeId, setSchemeId] = useState("");
+  // scheme / category / head set-up of every chawki incentive sub-scheme, so the scheme can be chosen first
+  const [optsBySub, setOptsBySub] = useState(null);
   const [opts, setOpts] = useState(null);
   const [optSel, setOptSel] = useState("");
   const [filters, setFilters] = useState({ crcUserId: "", fromDate: "", toDate: "", text: "" });
@@ -103,7 +106,16 @@ function CrcIncentive() {
   const warn = useCallback((text, title) => Swal.fire({ icon: "warning", title: title || t("Not possible"), text, buttonsStyling: false, customClass: swalClasses }), [t]);
 
   useEffect(() => {
-    api.get(`${BASE}sub-schemes`).then((r) => setSubSchemes(content(r) || [])).catch(() => setSubSchemes([]));
+    api.get(`${BASE}sub-schemes`)
+      .then(async (r) => {
+        const list = content(r) || [];
+        setSubSchemes(list);
+        const pairs = await Promise.all(list.map((s) => api.get(`${BASE}options`, { params: { subSchemeId: s.subSchemeId } })
+          .then((x) => [s.subSchemeId, content(x)?.options || []])
+          .catch(() => [s.subSchemeId, []])));
+        setOptsBySub(Object.fromEntries(pairs));
+      })
+      .catch(() => { setSubSchemes([]); setOptsBySub({}); });
     api.get(`${BASE}crcs`).then((r) => setCrcs(content(r) || [])).catch(() => setCrcs([]));
   }, []);
 
@@ -114,12 +126,24 @@ function CrcIncentive() {
       .then((r) => {
         const c = content(r);
         setOpts(c);
-        if (c?.options?.length === 1) setOptSel(optKey(c.options[0]));
+        const mine = (c?.options || []).filter((o) => !schemeId || String(o.schemeId) === String(schemeId));
+        if (mine.length === 1) setOptSel(optKey(mine[0]));
       })
       .catch((e) => warn(e.message));
-  }, [subSchemeId, warn]);
+  }, [subSchemeId, warn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const option = useMemo(() => (opts?.options || []).find((o) => optKey(o) === optSel), [opts, optSel]);
+  const schemes = useMemo(() => {
+    const seen = {};
+    Object.values(optsBySub || {}).flat().forEach((o) => {
+      if (o.schemeId != null && !seen[o.schemeId]) seen[o.schemeId] = { schemeId: o.schemeId, schemeName: o.schemeName || `#${o.schemeId}` };
+    });
+    return Object.values(seen).sort((a, b) => String(a.schemeName).localeCompare(String(b.schemeName)));
+  }, [optsBySub]);
+  const schemeSubSchemes = useMemo(() => (schemeId
+    ? subSchemes.filter((s) => (optsBySub?.[s.subSchemeId] || []).some((o) => String(o.schemeId) === String(schemeId)))
+    : []), [schemeId, subSchemes, optsBySub]);
+  const schemeOptions = useMemo(() => (opts?.options || []).filter((o) => String(o.schemeId) === String(schemeId)), [opts, schemeId]);
+  const option = useMemo(() => schemeOptions.find((o) => optKey(o) === optSel), [schemeOptions, optSel]);
   const setupBody = () => ({
     subSchemeId: Number(subSchemeId), schemeId: option?.schemeId, categoryId: option?.categoryId,
     headOfAccountId: option?.headOfAccountId, componentId: option?.componentId,
@@ -127,7 +151,7 @@ function CrcIncentive() {
 
   const runPreview = (e) => {
     e?.preventDefault();
-    if (!subSchemeId || !option) { warn(t("Select the sub-scheme and the scheme / head of account.")); return; }
+    if (!schemeId || !subSchemeId || !option) { warn(t("Select the scheme, the sub-scheme and the category / head of account.")); return; }
     if (!filters.crcUserId && !filters.fromDate && !filters.toDate && !filters.text.trim()) {
       warn(t("Choose a CRC, a sale period or a search text.")); return;
     }
@@ -270,20 +294,28 @@ function CrcIncentive() {
               <h6>{t("Incentive and CRC sales")}</h6>
               <Row className="g-3">
                 <Col md={4}>
+                  <Form.Label>{t("Scheme")} *</Form.Label>
+                  <Form.Select value={schemeId} disabled={!optsBySub}
+                    onChange={(e) => { setSchemeId(e.target.value); setSubSchemeId(""); }}>
+                    <option value="">{optsBySub ? t("Select") : t("Loading...")}</option>
+                    {schemes.map((s) => <option key={s.schemeId} value={s.schemeId}>{s.schemeName}</option>)}
+                  </Form.Select>
+                </Col>
+                <Col md={4}>
                   <Form.Label>{t("Incentive sub-scheme")} *</Form.Label>
-                  <Form.Select value={subSchemeId} onChange={(e) => setSubSchemeId(e.target.value)}>
+                  <Form.Select value={subSchemeId} onChange={(e) => setSubSchemeId(e.target.value)} disabled={!schemeId}>
                     <option value="">{t("Select")}</option>
-                    {subSchemes.map((s) => <option key={s.subSchemeId} value={s.subSchemeId}>{s.subSchemeName}</option>)}
+                    {schemeSubSchemes.map((s) => <option key={s.subSchemeId} value={s.subSchemeId}>{s.subSchemeName}</option>)}
                   </Form.Select>
                   {opts?.approvalStageName && <div className="cri-hint">{t("First approval stage")}: <b>{opts.approvalStageName}</b> · {t("FY")} {opts.financialYear?.financialYear}</div>}
                 </Col>
-                <Col md={8}>
-                  <Form.Label>{t("Scheme / category / head of account")} *</Form.Label>
+                <Col md={4}>
+                  <Form.Label>{t("Category / head of account")} *</Form.Label>
                   <Form.Select value={optSel} onChange={(e) => { setOptSel(e.target.value); setPreview(null); }} disabled={!opts}>
                     <option value="">{t("Select")}</option>
-                    {(opts?.options || []).map((o) => (
+                    {schemeOptions.map((o) => (
                       <option key={optKey(o)} value={optKey(o)}>
-                        {o.schemeName} · {o.categoryName} · {String(o.scHeadAccountName || "").trim()} · {o.componentName}
+                        {o.categoryName} · {String(o.scHeadAccountName || "").trim()} · {o.componentName}
                         {o.unitPrice ? ` (Rs ${o.unitPrice} / DFL)` : ` (${t("no rate configured")})`}
                       </option>
                     ))}

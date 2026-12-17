@@ -211,6 +211,7 @@ function Menu() {
 
   // "Audit Trail" menu item (XC-007): shown only to roles allowed by master-data
   // audit.history.allowed-role-ids (audit-history/access-check).
+  // eslint-disable-next-line no-unused-vars -- RFP: Audit Trail menu hidden until go-live
   const [auditTrailAllowed, setAuditTrailAllowed] = useState(false);
   useEffect(() => {
     api
@@ -2497,14 +2498,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.Registration_Farmer_Agents ? (
+            {/* RFP (hidden until go-live) {showMenu.Registration_Farmer_Agents ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Farmer Agents")}
                   to="/seriui/farmer-agents"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
             {showMenu.Registration_Reeler_License ? (
               <MenuItem>
                 <MenuItem sub>
@@ -2603,14 +2604,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.Registration_Trader_Migration ? (
+            {/* RFP (hidden until go-live) {showMenu.Registration_Trader_Migration ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Trader Licence Migration")}
                   to="/seriui/trader-license-migration"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
             {showMenu.Registration_Nsso ? (
               <MenuItem>
                 <MenuItemLink
@@ -2700,46 +2701,46 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.Services_Expected_Cocoon_Sale ? (
+            {/* RFP (hidden until go-live) {showMenu.Services_Expected_Cocoon_Sale ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Expected Cocoon Sale")}
                   to="/seriui/expected-cocoon-sale"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Services_Farmer_Crop_History ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Services_Farmer_Crop_History ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Farmer Crop History")}
                   to="/seriui/farmer-crop-history"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Services_Field_Subsidy ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Services_Field_Subsidy ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Start Subsidy (Mobile)")}
                   to="/seriui/field-subsidy"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Services_Mobile_Subsidy_Cases ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Services_Mobile_Subsidy_Cases ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Mobile Subsidy Cases")}
                   to="/seriui/mobile-subsidy-cases"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Services_CRC_Incentive ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Services_CRC_Incentive ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("CRC Incentive (by TSC)")}
                   to="/seriui/crc-incentive"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
 
              {/* {showMenu.Services_Service_Download_Documents ? (
               <MenuItem>
@@ -3224,14 +3225,14 @@ function Menu() {
                         />
                       </MenuItem>
                     ) : null}
-                    {showMenu.Market_Legacy_Transactions ? (
+                    {/* RFP (hidden until go-live) {showMenu.Market_Legacy_Transactions ? (
                       <MenuItem>
                         <MenuItemLink
                           text={t("Legacy Market Transactions")}
                           to="/seriui/legacy-market-transactions"
                         />
                       </MenuItem>
-                    ) : null}
+                    ) : null} */}
                     {/* </MenuItem> */}
                   </MenuSub>
                 </MenuItem>
@@ -3614,14 +3615,14 @@ function Menu() {
                     </MenuItem>
                   ) : null}
 
-                  {showMenu.SeedDFL_BSF_Scheduled_Receipts_Deviations ? (
+                  {/* RFP (hidden until go-live) {showMenu.SeedDFL_BSF_Scheduled_Receipts_Deviations ? (
                     <MenuItem>
                       <MenuItemLink
                         text={t("Scheduled Receipts and Deviations")}
                         to="/seriui/scheduled-receipts-and-deviations"
                       />
                     </MenuItem>
-                  ) : null}
+                  ) : null} */}
 
                   {showMenu.SeedDFL_BSF_Line_Records_Each_race ? (
                     <MenuItem>
@@ -3900,7 +3901,7 @@ function Menu() {
               </MenuItem>
             ) : null}
 
-            {showMenu.GardenManagement_Mulberry_Garden ||
+            {/* RFP (hidden until go-live) {showMenu.GardenManagement_Mulberry_Garden ||
             showMenu.GardenManagement_Rearing_of_DFL ? (
               <MenuItem>
                 <MenuItemLink
@@ -3908,7 +3909,7 @@ function Menu() {
                   to="/seriui/dfl-requirement-plan"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
 
             {showMenu.GardenManagement_Cocoons_to_Grainage ? (
               <MenuItem>
@@ -4026,14 +4027,14 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.ChawkiManagement_CRC_Sale_Exceptions ? (
+            {/* RFP (hidden until go-live) {showMenu.ChawkiManagement_CRC_Sale_Exceptions ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("CRC Sale Exceptions")}
                   to="/seriui/crc-sale-exceptions"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
           </MenuSub>
         </MenuItem>
       ) : null}
@@ -4193,30 +4194,30 @@ function Menu() {
                     </MenuItem>
                   ) : null}
 
-                  {showMenu.TargetSetting_Allocate_Target_Freeze ? (
+                  {/* RFP (hidden until go-live) {showMenu.TargetSetting_Allocate_Target_Freeze ? (
                     <MenuItem>
                       <MenuItemLink
                         text={t("Target Freeze & Change History")}
                         to="/seriui/target-freeze"
                       />
                     </MenuItem>
-                  ) : null}
-                  {showMenu.TargetSetting_Allocate_Target_Distribution ? (
+                  ) : null} */}
+                  {/* RFP (hidden until go-live) {showMenu.TargetSetting_Allocate_Target_Distribution ? (
                     <MenuItem>
                       <MenuItemLink
                         text={t("Target Distribution Method")}
                         to="/seriui/target-distribution"
                       />
                     </MenuItem>
-                  ) : null}
-                  {showMenu.TargetSetting_Allocate_Mgnrega_Nmr ? (
+                  ) : null} */}
+                  {/* RFP (hidden until go-live) {showMenu.TargetSetting_Allocate_Mgnrega_Nmr ? (
                     <MenuItem>
                       <MenuItemLink
                         text={t("MGNREGA NMR")}
                         to="/seriui/mgnrega-nmr"
                       />
                     </MenuItem>
-                  ) : null}
+                  ) : null} */}
 
                   {showMenu.TargetSetting_Allocate_User_Hierarchy_Mapping ? (
                     <MenuItem>
@@ -4352,30 +4353,30 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {showMenu.Inspection_Geo_Mismatch_Review ? (
+            {/* RFP (hidden until go-live) {showMenu.Inspection_Geo_Mismatch_Review ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Inspection Location Audit")}
                   to="/seriui/inspection-geo-audit"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Inspection_Daily_Target_Allocation ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Inspection_Daily_Target_Allocation ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Allocate Daily Inspection Targets")}
                   to="/seriui/inspection-target-allocation"
                 />
               </MenuItem>
-            ) : null}
-            {showMenu.Inspection_Daily_Target_Achievement ? (
+            ) : null} */}
+            {/* RFP (hidden until go-live) {showMenu.Inspection_Daily_Target_Achievement ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Inspection Target vs Achievement")}
                   to="/seriui/inspection-target-achievement"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
             {/* {showMenu.Inspection_Download_Inspection_Mobile_App ? (
               <MenuItem>
                 <MenuItemLink
@@ -4721,21 +4722,21 @@ function Menu() {
                 />
               </MenuItem>
             ) : null}
-            {helpdeskDashboardVisible ? (
+            {/* RFP (hidden until go-live) {helpdeskDashboardVisible ? (
               <MenuItem>
                 <MenuItemLink
                   text={t("Helpdesk Analytics")}
                   to="/seriui/helpdesk-analytics"
                 />
               </MenuItem>
-            ) : null}
+            ) : null} */}
           </MenuSub>
         </MenuItem>
       ) : null}
 
-      {showMenu.Admin || auditTrailAllowed ? (
+      {showMenu.Admin /* RFP (hidden until go-live) || auditTrailAllowed */ ? (
         <MenuItem sub>
-          {showMenu.Admin || auditTrailAllowed ? (
+          {showMenu.Admin /* RFP (hidden until go-live) || auditTrailAllowed */ ? (
             <MenuItemLink
               text={t("admin")}
               onClick={menuToggle}
@@ -4744,11 +4745,11 @@ function Menu() {
             />
           ) : null}
           <MenuSub>
-            {auditTrailAllowed ? (
+            {/* RFP (hidden until go-live) {auditTrailAllowed ? (
               <MenuItem>
                 <MenuItemLink text={t("Audit Trail")} to="/seriui/audit-trail" />
               </MenuItem>
-            ) : null}
+            ) : null} */}
             {showMenu.Admin_Master ? (
               <MenuItem sub>
                 <MenuItemLink
@@ -5264,14 +5265,14 @@ function Menu() {
                             />
                           </MenuItem>
                         ) : null}
-                        {showMenu.Admin_Master_Service_Config_Audit ? (
+                        {/* RFP (hidden until go-live) {showMenu.Admin_Master_Service_Config_Audit ? (
                           <MenuItem>
                             <MenuItemLink
                               text={t("Scheme Config Audit Log")}
                               to="/seriui/scheme-config-audit"
                             />
                           </MenuItem>
-                        ) : null}
+                        ) : null} */}
                         {showMenu.Admin_Master_Service_Vendor ? (
                           <MenuItem>
                             <MenuItemLink
