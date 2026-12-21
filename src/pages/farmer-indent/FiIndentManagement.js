@@ -49,7 +49,11 @@ function FiIndentManagement() {
     if (period === "today" && i.indentDate !== todayIso()) return false;
     if (period === "month" && !i.indentDate.startsWith(month)) return false;
     return true;
-  }).sort((a, b) => (a.indentDate < b.indentDate ? 1 : -1));
+  // First come, first served: the farmer who placed the indent first is S.No 1 (oldest indent
+  // date first; same-day indents in the order they were entered).
+  }).sort((a, b) => (a.indentDate === b.indentDate
+    ? (Number(a.id) || 0) - (Number(b.id) || 0)
+    : (a.indentDate < b.indentDate ? -1 : 1)));
 
   const openAssign = async (i) => {
     if (i.status !== "ready") {
