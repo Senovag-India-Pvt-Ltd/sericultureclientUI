@@ -242,6 +242,19 @@ function DbtPaymentFailedTickets() {
       });
   };
 
+  const filterBody = (activeFilters) => ({
+    applicationNumber: activeFilters.applicationNumber || null,
+    mobileNumber: activeFilters.mobileNumber || null,
+    fruitsId: activeFilters.fruitsId || null,
+    schemeId: activeFilters.schemeId || null,
+    subSchemeId: activeFilters.subSchemeId || null,
+    failureType: activeFilters.failureType || null,
+    ticketStatus: activeFilters.ticketStatus || null,
+    financialYearId: activeFilters.financialYearId || null,
+    fromDate: activeFilters.fromDate || null,
+    toDate: activeFilters.toDate || null,
+  });
+
   const getList = (
     pageNumber = page,
     size = perPage,
@@ -251,16 +264,7 @@ function DbtPaymentFailedTickets() {
   ) => {
     setLoading(true);
     const body = {
-      applicationNumber: activeFilters.applicationNumber || null,
-      mobileNumber: activeFilters.mobileNumber || null,
-      fruitsId: activeFilters.fruitsId || null,
-      schemeId: activeFilters.schemeId || null,
-      subSchemeId: activeFilters.subSchemeId || null,
-      failureType: activeFilters.failureType || null,
-      ticketStatus: activeFilters.ticketStatus || null,
-      financialYearId: activeFilters.financialYearId || null,
-      fromDate: activeFilters.fromDate || null,
-      toDate: activeFilters.toDate || null,
+      ...filterBody(activeFilters),
       pageNumber,
       size,
       sortBy: sortField,
@@ -335,6 +339,36 @@ function DbtPaymentFailedTickets() {
     setPage(0);
     getList(0, perPage, sortBy, sortDir, filters);
     getDashboard(filters.financialYearId);
+  };
+
+  // Downloads every ticket matching the current filters (all pages, same sort) as Excel.
+  const [exporting, setExporting] = useState(false);
+  const exportExcel = () => {
+    setExporting(true);
+    api
+      .post(
+        baseURLDBT + `payment-failed-tickets/export`,
+        { ...filterBody(filters), sortBy, sortDir },
+        { responseType: "blob" }
+      )
+      .then((res) => {
+        const url = window.URL.createObjectURL(
+          new Blob([res.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          })
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `dbt_payment_failed_tickets_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      })
+      .catch(() => {
+        SwalStyled.fire({ icon: "error", title: "Export failed", text: "Could not generate the Excel report. Please try again." });
+      })
+      .finally(() => setExporting(false));
   };
 
   // Resets back to the real default financial year (not "All Years") so the page returns to
@@ -838,6 +872,19 @@ function DbtPaymentFailedTickets() {
                 <Button variant="outline-secondary" onClick={reset} disabled={loading}>
                   <Icon name="reload" className="me-1" />
                   Reset
+                </Button>
+                <Button
+                  variant="success"
+                  onClick={exportExcel}
+                  disabled={exporting || loading || totalRows === 0}
+                  title={totalRows === 0 ? "No tickets to export" : "Download all matching tickets as Excel"}
+                >
+                  {exporting ? (
+                    <Spinner animation="border" size="sm" className="me-1" />
+                  ) : (
+                    <Icon name="download" className="me-1" />
+                  )}
+                  {exporting ? "Exporting..." : "Export Excel"}
                 </Button>
               </Col>
             </Row>

@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Icon } from "../../components";
 import "./farmer-count-summary.css";
 
 // Farmer counts come from farmer-registration /dashboard/farmer-counts: one light pass over the
 // farmer table (the full home-stats query is too heavy to run on every list page open).
 // "Registered farmers" = active farmers WITH a FRUITS ID - the same count as the home page and every
-// other farmer count. Farmers without a FRUITS ID are never counted, so the Without FRUITS ID and
-// Other State links are shown for navigation only, with no number.
+// other farmer count. Only the total is shown (no With / Without FRUITS ID / Other State cards).
 // Cached for a few minutes so switching lists doesn't re-query.
 const REGISTRATION_BASE = process.env.REACT_APP_API_BASE_URL_REGISTRATION || "/farmer-registration/v1/";
 
@@ -30,15 +28,7 @@ const fmt = (v) => {
   return Number.isFinite(n) ? new Intl.NumberFormat("en-IN").format(n) : "—";
 };
 
-const GROUPS = [
-  { key: "with", field: "farmers_with_fruits", label: "With FRUITS ID", icon: "check-circle", to: "/seriui/stake-holder-list" },
-  // no count: farmers without a FRUITS ID are not counted anywhere
-  { key: "without", field: null, label: "Without FRUITS ID", icon: "alert-circle", to: "/seriui/farmer-without-fruits-list" },
-  { key: "other", field: null, label: "Other State", icon: "map-pin", to: "/seriui/other-state-farmer-list" },
-];
-
-/** @param {{ active: "with" | "without" | "other" }} props  the list this page shows */
-function FarmerCountSummary({ active }) {
+function FarmerCountSummary() {
   const [stats, setStats] = useState(readCache);
   const [failed, setFailed] = useState(false);
 
@@ -66,30 +56,9 @@ function FarmerCountSummary({ active }) {
       <div className="fcs-total">
         <span className="fcs-total-ic" aria-hidden="true"><Icon name="users" /></span>
         <div>
-          <span className="fcs-label">Total registered farmers (with FRUITS ID)</span>
+          <span className="fcs-label">Total registered farmers</span>
           <strong className="fcs-total-num">{loading ? <span className="fcs-skel" /> : fmt(stats.farmers)}</strong>
         </div>
-      </div>
-      <div className="fcs-groups">
-        {GROUPS.map((g, i) => (
-          <span key={g.key} className="fcs-group-wrap">
-            {i > 0 && <span className="fcs-plus" aria-hidden="true">|</span>}
-            <Link
-              to={g.to}
-              className={`fcs-group${active === g.key ? " is-active" : ""}`}
-              aria-current={active === g.key ? "page" : undefined}
-              title={active === g.key ? "Shown in this list" : `Open the ${g.label} list`}
-            >
-              <span className="fcs-group-ic" aria-hidden="true"><Icon name={g.icon} /></span>
-              <span>
-                <span className="fcs-label">{g.label}</span>
-                {g.field && (
-                  <strong>{loading ? <span className="fcs-skel sm" /> : fmt(stats[g.field])}</strong>
-                )}
-              </span>
-            </Link>
-          </span>
-        ))}
       </div>
     </div>
   );
