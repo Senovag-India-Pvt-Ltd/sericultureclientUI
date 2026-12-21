@@ -1,5 +1,5 @@
-import { Card, Button, Row, Col, Form, Spinner } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
+import { Card, Button, Row, Col, Form, Spinner, Modal } from "react-bootstrap";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import Layout from "../../layout/default";
 import Block from "../../components/Block/Block";
 import { Icon } from "../../components";
@@ -8,6 +8,7 @@ import { createTheme } from "react-data-table-component";
 import Swal from "sweetalert2";
 import React, { useState, useEffect } from "react";
 import api from "../../services/auth/api";
+import DbtTicketActivityPanel from "./DbtTicketActivityPanel";
 
 const baseURLDBT = process.env.REACT_APP_API_BASE_URL_DBT;
 const baseURLMasterData = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
@@ -54,6 +55,16 @@ const dpftStyles = `
 .dpft-card .form-control,.dpft-card .form-select{border-radius:10px;border-color:#e2e8f2;padding:9px 12px;}
 .dpft-card .form-control:focus,.dpft-card .form-select:focus{border-color:#2f80ed;box-shadow:0 0 0 3px rgba(47,128,237,.12);}
 .dpft-swal.swal2-popup{border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.22);}
+.dpft-owner{display:flex;align-items:center;gap:8px;}
+.dpft-owner-av{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;background:linear-gradient(135deg,#0d3b66,#2f9bd8);}
+.dpft-owner-none{color:#adb5bd;font-style:italic;font-size:12.5px;}
+.dpft-lastc{font-size:11.5px;color:#7b899c;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dpft-edit-modal .modal-content{border:none;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.22);}
+.dpft-edit-modal .modal-header{background:linear-gradient(120deg,#0d3b66 0%,#1a63a6 52%,#2f9bd8 100%);color:#fff;border:none;padding:16px 22px;}
+.dpft-edit-modal .modal-header .btn-close{filter:invert(1) grayscale(1) brightness(2);opacity:.85;}
+.dpft-edit-modal .modal-body{padding:18px 22px;max-height:72vh;overflow-y:auto;}
+.dpft-edit-sum{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12.5px;color:#5b6b7f;margin-bottom:14px;}
+.dpft-edit-sum b{color:#1f2d3d;}
 `;
 
 // Only genuinely failed tickets are listed (Acknowledgement Failed / Payment Failed in DBT –
@@ -71,10 +82,13 @@ const defaultFilters = () => ({
   financialYearId: "",
   fromDate: "",
   toDate: "",
+  actionOwner: "", // "" = all, "__ME__" = signed-in user, "__UNASSIGNED__", or a username
 });
 
 function DbtPaymentFailedTickets() {
   const navigate = useNavigate();
+  // ?owner=me (from the "tickets assigned to you" login popup): open on my tickets, all years
+  const openOnMine = new URLSearchParams(useLocation().search).get("owner") === "me";
 
   const [accessChecked, setAccessChecked] = useState(false);
   const [allowed, setAllowed] = useState(false);
@@ -101,6 +115,9 @@ function DbtPaymentFailedTickets() {
   const [subSchemeList, setSubSchemeList] = useState([]);
   const [financialYearList, setFinancialYearList] = useState([]);
   const [defaultFinancialYearId, setDefaultFinancialYearId] = useState("");
+  const [myUsername, setMyUsername] = useState("");
+  const [owners, setOwners] = useState([]);
+  const [editTicket, setEditTicket] = useState(null); // ticket open in the Edit popup
 
   createTheme(
     "seriTheme",
@@ -216,9 +233,11 @@ function DbtPaymentFailedTickets() {
       .get(baseURLDBT + `payment-failed-tickets/access-check`)
       .then((res) => {
         const isAllowed = res?.data?.content?.allowed === true;
+        setMyUsername(res?.data?.content?.username || "");
         setAllowed(isAllowed);
         setAccessChecked(true);
         if (isAllowed) {
+          getOwners();
           getDashboard(activeFilters.financialYearId);
           getList(0, perPage, sortBy, sortDir, activeFilters);
         }
@@ -227,6 +246,13 @@ function DbtPaymentFailedTickets() {
         setAllowed(false);
         setAccessChecked(true);
       });
+  };
+
+  const getOwners = () => {
+    api
+      .get(baseURLDBT + `payment-failed-tickets/action-owners`)
+      .then((res) => setOwners(res?.data?.content || []))
+      .catch(() => setOwners([]));
   };
 
   const getDashboard = (financialYearId) => {
@@ -253,6 +279,7 @@ function DbtPaymentFailedTickets() {
     financialYearId: activeFilters.financialYearId || null,
     fromDate: activeFilters.fromDate || null,
     toDate: activeFilters.toDate || null,
+    actionOwner: activeFilters.actionOwner || null, // "__ME__" is resolved by the server
   });
 
   const getList = (
@@ -318,12 +345,14 @@ function DbtPaymentFailedTickets() {
       .then((res) => {
         const id = res?.data?.content?.financialYearMasterId || "";
         setDefaultFinancialYearId(id);
-        const initial = { ...defaultFilters(), financialYearId: id };
+        const initial = openOnMine
+          ? { ...defaultFilters(), actionOwner: "__ME__" }
+          : { ...defaultFilters(), financialYearId: id };
         setFilters(initial);
         checkAccess(initial);
       })
       .catch(() => {
-        checkAccess(defaultFilters());
+        checkAccess(openOnMine ? { ...defaultFilters(), actionOwner: "__ME__" } : defaultFilters());
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -578,6 +607,30 @@ function DbtPaymentFailedTickets() {
       width: "130px",
     },
     {
+      name: "Action Owner",
+      selector: (row) => row.actionOwnerName || row.actionOwner,
+      sortable: true,
+      sortField: "actionOwner",
+      cell: (row) =>
+        row.actionOwner ? (
+          <div className="dpft-owner" title={row.latestComment ? `Latest comment: ${row.latestComment}` : undefined}>
+            <span className="dpft-owner-av">
+              {(row.actionOwnerName || row.actionOwner).trim().charAt(0).toUpperCase()}
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div className="fw-medium">{row.actionOwnerName || row.actionOwner}</div>
+              {row.latestComment ? <div className="dpft-lastc">{row.latestComment}</div> : null}
+            </div>
+          </div>
+        ) : (
+          <div title={row.latestComment ? `Latest comment: ${row.latestComment}` : undefined}>
+            <span className="dpft-owner-none">Unassigned</span>
+            {row.latestComment ? <div className="dpft-lastc">{row.latestComment}</div> : null}
+          </div>
+        ),
+      minWidth: "190px",
+    },
+    {
       name: "Created By",
       selector: (row) => row.applicationCreatedByName || row.applicationCreatedBy,
       cell: (row) => (
@@ -630,6 +683,14 @@ function DbtPaymentFailedTickets() {
           </Button>
           <Button
             size="sm"
+            variant="outline-success"
+            title="Edit — comment / assign Action Owner"
+            onClick={() => setEditTicket(row)}
+          >
+            <Icon name="edit" />
+          </Button>
+          <Button
+            size="sm"
             variant="outline-secondary"
             title="Refresh payment status"
             onClick={() => refreshStatus(row)}
@@ -648,7 +709,7 @@ function DbtPaymentFailedTickets() {
           )}
         </div>
       ),
-      width: "140px",
+      width: "180px",
       ignoreRowClick: true,
     },
   ];
@@ -864,7 +925,20 @@ function DbtPaymentFailedTickets() {
                   onChange={handleFilterChange}
                 />
               </Col>
-              <Col lg="6" className="d-flex align-items-end gap-2">
+              <Col sm="6" lg="3">
+                <Form.Label className="small fw-semibold">Action Owner</Form.Label>
+                <Form.Select name="actionOwner" value={filters.actionOwner} onChange={handleFilterChange}>
+                  <option value="">All</option>
+                  {myUsername && <option value="__ME__">Assigned to me</option>}
+                  <option value="__UNASSIGNED__">Unassigned</option>
+                  {owners.map((o) => (
+                    <option key={o.username} value={o.username}>
+                      {o.name && o.name !== o.username ? `${o.name} (${o.username})` : o.username}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
+              <Col lg="6" className="d-flex align-items-end gap-2 flex-wrap">
                 <Button variant="primary" onClick={search} disabled={loading}>
                   <Icon name="search" className="me-1" />
                   Search
@@ -937,6 +1011,53 @@ function DbtPaymentFailedTickets() {
           />
         </Card>
       </Block>
+
+      <Modal
+        show={!!editTicket}
+        onHide={() => setEditTicket(null)}
+        size="lg"
+        centered
+        dialogClassName="dpft-edit-modal"
+      >
+        {editTicket && (
+          <>
+            <Modal.Header closeButton>
+              <div>
+                <div style={{ fontSize: "12px", opacity: 0.85, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase" }}>
+                  Edit ticket — comments &amp; Action Owner
+                </div>
+                <div style={{ fontSize: "18px", fontWeight: 800 }}>
+                  {editTicket.ticketArn || editTicket.ticketNumber}
+                </div>
+              </div>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="dpft-edit-sum">
+                <span>Farmer / Reeler: <b>{editTicket.farmerName || "-"}</b></span>
+                <span>Application: <b>{editTicket.applicationNumber || "-"}</b></span>
+                <span>Status: <b>{editTicket.paymentStatus || editTicket.acknowledgementStatus || "-"}</b></span>
+              </div>
+              <DbtTicketActivityPanel
+                ticket={editTicket}
+                owners={owners}
+                myUsername={myUsername}
+                onSaved={(updated) => {
+                  setEditTicket((prev) => ({ ...prev, ...updated }));
+                  getList(page, perPage, sortBy, sortDir, filters);
+                }}
+              />
+            </Modal.Body>
+            <Modal.Footer style={{ borderTop: "1px solid #eef2f7" }}>
+              <Button variant="outline-primary" size="sm" onClick={() => viewTicket(editTicket)}>
+                <Icon name="eye" className="me-1" /> Open full ticket
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setEditTicket(null)}>
+                Done
+              </Button>
+            </Modal.Footer>
+          </>
+        )}
+      </Modal>
     </Layout>
   );
 }

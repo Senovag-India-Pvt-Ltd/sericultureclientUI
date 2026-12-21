@@ -10,6 +10,7 @@ import "../../i18n-translation";
 import Header from './Header'
 import Footer from './Footer'
 import LayoutProvider from './LayoutProvider'
+import DbtAssignedTicketsNotice from './DbtAssignedTicketsNotice'
 
 function Default({title,content,show,...props}) {
 
@@ -30,6 +31,7 @@ function Default({title,content,show,...props}) {
                       {props.children}
                   </AppContent>
                   <Footer />
+                  <DbtAssignedTicketsNotice />
               </AppWrap>
           </AppMain>
       </AppRoot>

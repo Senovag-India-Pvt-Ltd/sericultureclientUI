@@ -4,8 +4,9 @@ import Layout from "../../layout/default";
 import Block from "../../components/Block/Block";
 import { Icon } from "../../components";
 import Swal from "sweetalert2";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import api from "../../services/auth/api";
+import DbtTicketActivityPanel from "./DbtTicketActivityPanel";
 
 const baseURLDBT = process.env.REACT_APP_API_BASE_URL_DBT;
 
@@ -54,6 +55,9 @@ function DbtPaymentFailedTicketDetails() {
   const [ticket, setTicket] = useState(null);
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
+  const [owners, setOwners] = useState([]);
+  const [myUsername, setMyUsername] = useState("");
+  const activityRef = useRef(null);
 
   const extractError = (err) => {
     try {
@@ -136,6 +140,21 @@ function DbtPaymentFailedTicketDetails() {
     loadTicket();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  // Action Owner dropdown + the signed-in username (for "Assign to me").
+  useEffect(() => {
+    api
+      .get(baseURLDBT + `payment-failed-tickets/action-owners`)
+      .then((res) => setOwners(res?.data?.content || []))
+      .catch(() => setOwners([]));
+    api
+      .get(baseURLDBT + `payment-failed-tickets/access-check`)
+      .then((res) => setMyUsername(res?.data?.content?.username || ""))
+      .catch(() => setMyUsername(""));
+  }, []);
+
+  const scrollToActivity = () =>
+    activityRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const refreshStatus = () => {
     api
@@ -324,6 +343,10 @@ function DbtPaymentFailedTicketDetails() {
                 <Icon name="arrow-left" className="me-1" />
                 Back
               </Button>
+              <Button variant="light" onClick={scrollToActivity}>
+                <Icon name="edit" className="me-1" />
+                Edit / Comment
+              </Button>
               <Button variant="light" onClick={refreshStatus}>
                 <Icon name="reload" className="me-1" />
                 Refresh Status
@@ -360,6 +383,30 @@ function DbtPaymentFailedTicketDetails() {
           </div>
         </Block>
       )}
+
+      <Block className="mt-3">
+        <div ref={activityRef} style={{ scrollMarginTop: "90px" }}>
+          <Card className="dpft-section">
+            <Card.Header>
+              <span className="dpft-chip">
+                <Icon name="chat" />
+              </span>
+              <span>Comments &amp; Action Owner</span>
+              <span className="text-muted small fw-normal ms-2">
+                — comment on the ticket, or hand it to a developer when helpdesk cannot solve it
+              </span>
+            </Card.Header>
+            <Card.Body className="pb-3">
+              <DbtTicketActivityPanel
+                ticket={ticket}
+                owners={owners}
+                myUsername={myUsername}
+                onSaved={(updated) => setTicket((prev) => ({ ...prev, ...updated }))}
+              />
+            </Card.Body>
+          </Card>
+        </div>
+      </Block>
 
       <Block>
         <Section title="Follow-up Contacts — call until payment succeeds" icon="headphone">
@@ -452,7 +499,7 @@ function DbtPaymentFailedTicketDetails() {
           <Field label="Created By" value={ticket.createdBy || "SYSTEM"} />
           <Field label="Created Date" value={formatDateTime(ticket.createdDate)} />
           <Field label="Last Modified" value={formatDateTime(ticket.modifiedDate)} />
-          <Field label="Assigned User" value={ticket.assignedUser} />
+          <Field label="Action Owner" value={ticket.actionOwnerName || ticket.actionOwner || "Unassigned"} />
         </Section>
       </Block>
     </Layout>
