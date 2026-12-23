@@ -306,6 +306,88 @@
   border-bottom: none;
 }
 
+/* Top menu always fits on one row (desktop layout only; below 992px the
+   menu already becomes the mobile slide-out menu). At full width it keeps
+   its original size (--seri-menu-scale = 1); when the window is narrower or
+   the browser is zoomed in, Header/Menu.js lowers --seri-menu-scale so the
+   text and spacing shrink together and every menu stays visible. */
+@media (min-width: 992px) {
+  /* The menu bar takes the row's width but never grows past the screen
+     (it used to size itself to its items and run off the right edge). */
+  .nk-header-wrap > .nk-header-menu {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Inner menus are placed by Header/Menu.js. Keeping them out of their
+     parent's layout means a hidden inner menu never adds empty scroll space
+     below a submenu — a submenu scrolls only when its own items don't fit. */
+  .nk-header-menu .nk-nav-sub .nk-nav-sub {
+    position: fixed;
+  }
+
+  /* Menus open by the "seri-open" class that Header/Menu.js manages (with a
+     short delay before closing or switching), not by raw hover — so a
+     submenu stays open while the pointer travels to it. */
+  .nk-header-menu .nk-nav-item.has-sub > .nk-nav-sub {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: opacity 0.15s ease;
+  }
+
+  .nk-header-menu .nk-nav-item.has-sub.seri-open > .nk-nav-sub {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* Long labels inside dropdowns wrap onto the next line instead of running
+     out of their panel over the next menu (the theme keeps menu text on one
+     line, which is right only for the top menu bar). */
+  .nk-header-menu .nk-nav-sub .nk-nav-text {
+    white-space: normal;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .nk-header-menu .nk-nav-sub .nk-nav-link {
+    min-width: 0;
+    line-height: 1.35;
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+  }
+
+  /* A thin divider between items, so a heading that wraps onto two lines
+     is clearly separate from the next one. */
+  .nk-header-menu .nk-nav-sub > .nk-nav-item + .nk-nav-item {
+    border-top: 1px solid rgba(15, 108, 190, 0.1);
+  }
+
+  /* An open inner menu sits above the menu it came from. */
+  .nk-header-menu .nk-nav-item.seri-open > .nk-nav-sub {
+    z-index: 1030;
+  }
+
+  .nk-header-menu > .nk-nav {
+    flex-wrap: nowrap;
+    margin: 0 calc(-0.65rem * var(--seri-menu-scale, 1));
+  }
+
+  .nk-header-menu > .nk-nav > .nk-nav-item {
+    /* each item is as wide as its own label (the theme's width:100% made
+       every item claim the whole bar) */
+    width: auto;
+    flex: 0 0 auto;
+    /* comfortable gap between items */
+    padding: 0 calc(0.65rem * var(--seri-menu-scale, 1));
+  }
+
+  .nk-header-menu > .nk-nav > .nk-nav-item > .nk-nav-link {
+    font-size: calc(0.875rem * var(--seri-menu-scale, 1));
+    line-height: calc(1.375rem * var(--seri-menu-scale, 1));
+  }
+}
+
 /* Menu items — polished pill, smooth transitions */
 .nk-header-menu .nk-nav-link {
   border-radius: 7px;
@@ -358,6 +440,32 @@
   padding: 6px;
   background: #ffffff;
   min-width: 200px;
+}
+
+/* Long submenus scroll inside the dropdown — slim, visible scrollbar */
+.nk-header-menu .nk-nav-sub {
+  // Every menu level (dropdown, submenu, inner menu) has the same compact
+  // width; long labels wrap onto a second line.
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
+  right: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 108, 190, 0.35) transparent;
+  overscroll-behavior: contain;
+}
+
+.nk-header-menu .nk-nav-sub::-webkit-scrollbar {
+  width: 6px;
+}
+
+.nk-header-menu .nk-nav-sub::-webkit-scrollbar-thumb {
+  background: rgba(15, 108, 190, 0.35);
+  border-radius: 6px;
+}
+
+.nk-header-menu .nk-nav-sub::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .nk-header-menu .nk-nav-sub .nk-nav-link {

@@ -208,36 +208,43 @@ function RoleConfig() {
     return result;
   };
 
-  // A node counts as selected if its own id is in the list, OR any ancestor's
-  // id is (matches how the tree visually renders propagated selection) —
-  // needed so older saved data that only recorded a parent id still expands
-  // correctly the first time a node under it is toggled.
-  const isEffectivelySelected = (id, valuesSet) =>
-    valuesSet.has(id) || getAncestorIds(id).some((a) => valuesSet.has(a));
+  // The header menu shows an item only when the role has that item's OWN
+  // map code AND the map code of every parent above it (e.g. "Reports" ->
+  // "Reports_Export_Report" -> "Reports_Export_Report_Seed_Market"). So a
+  // tick here means exactly "this id is saved for the role" — nothing is
+  // implied by a ticked parent, and ticking a child always saves its parents.
+  const isEffectivelySelected = (id, valuesSet) => valuesSet.has(id);
+
+  // Adds the parents of every selected id, so no saved child is left without
+  // the parent codes the menu needs to show it.
+  const withAncestors = (ids) => {
+    const result = new Set(ids);
+    ids.forEach((id) => getAncestorIds(id).forEach((a) => result.add(a)));
+    return Array.from(result);
+  };
 
   const toggleNodeSelection = (clickedId) => {
-    const currentSet = new Set(data.values);
-    const wasSelected = isEffectivelySelected(clickedId, currentSet);
-
-    // Materialize every currently-effective selection (including ones only
-    // implied by an ancestor) into an explicit set, so storage never again
-    // depends on ancestor-implies-descendant semantics.
-    const allIds = arr.map((item) => item.rpPagePermissionId);
-    const materialized = new Set(
-      allIds.filter((id) => isEffectivelySelected(id, currentSet))
-    );
-
+    const selected = new Set(data.values);
     const affected = [clickedId, ...getDescendantIds(clickedId)];
-    if (wasSelected) {
-      affected.forEach((id) => materialized.delete(id));
+
+    if (selected.has(clickedId)) {
+      // Untick the node and everything under it…
+      affected.forEach((id) => selected.delete(id));
+      // …then untick parents left with no ticked child (an empty dropdown).
+      for (const ancestor of getAncestorIds(clickedId)) {
+        const stillUsed = getDescendantIds(ancestor).some((id) =>
+          selected.has(id)
+        );
+        if (stillUsed) break;
+        selected.delete(ancestor);
+      }
     } else {
-      affected.forEach((id) => materialized.add(id));
+      // Tick the node, everything under it, and all its parents.
+      affected.forEach((id) => selected.add(id));
+      getAncestorIds(clickedId).forEach((id) => selected.add(id));
     }
 
-    setData((prevData) => ({
-      ...prevData,
-      values: Array.from(materialized),
-    }));
+    setData((prevData) => ({ ...prevData, values: Array.from(selected) }));
   };
 
   const ArrowIcon = ({ isOpen, className }) => {
@@ -277,8 +284,11 @@ function RoleConfig() {
       return;
     }
     setValidated(false);
+    // Older saved data can hold a child without its parent; save the parents
+    // too so every ticked item can actually appear in the menu.
+    const payload = { ...data, values: withAncestors(data.values) };
     api
-      .post(baseURL + `rp-role-association/save-multiple`, data)
+      .post(baseURL + `rp-role-association/save-multiple`, payload)
       .then((response) => {
         // saveSuccess();
         Swal.fire({
@@ -302,8 +312,11 @@ function RoleConfig() {
   const handleInputs = (e) => {
     name = e.target.name;
     value = e.target.value;
-    setData({ ...data, [name]: value });
+    // Start from an empty tree for the newly chosen role, so the previous
+    // role's ticks are never shown (or saved) if the request below fails.
+    setData({ ...data, [name]: value, values: [] });
     setValidated(false);
+    if (!value || value === "0") return;
     api
       .post(
         baseURL +
@@ -327,12 +340,17 @@ function RoleConfig() {
           // selectedIds crashes it with "Node with id=X doesn't exist in
           // the tree.", so drop any id no longer present in the current tree.
           const validIds = new Set(arr.map((item) => item.rpPagePermissionId));
-          setData((prev) => ({
-            ...prev,
-            values: res
-              .map((item) => item.value)
-              .filter((id) => validIds.has(id)),
-          }));
+          setData((prev) =>
+            // Ignore a late reply for a role that is no longer selected.
+            String(prev.roleId) !== String(value)
+              ? prev
+              : {
+                  ...prev,
+                  values: res
+                    .map((item) => item.value)
+                    .filter((id) => validIds.has(id)),
+                }
+          );
         } else {
           setData((prev) => ({ ...prev, values: [] }));
         }

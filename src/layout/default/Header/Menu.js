@@ -2389,13 +2389,70 @@ function Menu() {
       : layout.breaks.lg;
     // eslint-disable-next-line
     if (window.innerWidth > layout.breaks[headerCollapse]) {
-      let placement =
-        getParents(elm, `.${menu.classes.main}`, menu.classes.sub).length > 0
-          ? "right-start"
-          : "bottom-start";
-      createPopper(elm, nextelm, {
+      const isNested =
+        getParents(elm, `.${menu.classes.main}`, menu.classes.sub).length > 0;
+      const placement = isNested ? "right-start" : "bottom-start";
+      const edgeGap = 8;
+
+      // Keep every submenu inside the visible window: a long list scrolls
+      // inside the dropdown instead of running off the bottom of the screen.
+      // A top-level dropdown opens below its menu button, so it gets the room
+      // left under the button; a nested flyout can slide up, so it gets the
+      // full window height.
+      const availableHeight = isNested
+        ? window.innerHeight - edgeGap * 2
+        : window.innerHeight - elm.getBoundingClientRect().bottom - edgeGap * 2;
+      nextelm.style.setProperty(
+        "max-height",
+        `${Math.max(availableHeight, 160)}px`,
+        "important"
+      );
+      // Clear anything left by the mobile slide animation, then allow
+      // scrolling (only shown when the items don't fit).
+      ["height", "overflow", "padding-top", "padding-bottom", "margin-top",
+        "margin-bottom", "transition-property", "transition-duration"]
+        .forEach((prop) => nextelm.style.removeProperty(prop));
+      nextelm.style.overflowY = "auto";
+      nextelm.style.overflowX = "hidden";
+      // Every menu level has the same compact width; long labels wrap.
+      nextelm.style.setProperty("width", "260px", "important");
+      nextelm.style.setProperty("min-width", "260px", "important");
+      nextelm.style.setProperty("max-width", "260px", "important");
+      nextelm.style.setProperty("right", "auto", "important");
+
+      if (nextelm._seriPopper) nextelm._seriPopper.destroy();
+      // "fixed" positioning without transforms lets a nested flyout show
+      // outside its parent submenu even though the parent now scrolls.
+      nextelm._seriPopper = createPopper(elm, nextelm, {
         placement: placement,
-        boundary: ".nk-wrap",
+        strategy: "fixed",
+        modifiers: [
+          {
+            name: "computeStyles",
+            // Position only with left/top: mixing in "right" alongside the
+            // theme's "left" stretched submenus across the screen.
+            options: { gpuAcceleration: false, adaptive: false },
+          },
+          {
+            name: "preventOverflow",
+            options: {
+              boundary: document.documentElement,
+              rootBoundary: "viewport",
+              padding: edgeGap,
+              altAxis: false,
+            },
+          },
+          {
+            name: "flip",
+            // Top-level dropdowns always open below the menu bar.
+            enabled: isNested,
+            options: {
+              boundary: document.documentElement,
+              rootBoundary: "viewport",
+              padding: edgeGap,
+            },
+          },
+        ],
       });
     }
   };
@@ -2421,6 +2478,14 @@ function Menu() {
   let menuToggle = function (e) {
     e.preventDefault();
     let item = e.target.closest(`.${menu.classes.toggle}`);
+    const headerCollapse = layout.headerCollapse || "lg";
+    if (window.innerWidth > layout.breaks[headerCollapse]) {
+      // Desktop: menus open on hover. A click only (re)places the submenu;
+      // the mobile slide animation is not used here, because it wiped the
+      // submenu's scroll setting and the list could no longer be scrolled.
+      dropdownExtended(item);
+      return;
+    }
     dropdownToggle(item);
     closeSiblings(item);
   };
@@ -2446,6 +2511,141 @@ function Menu() {
 
     // eslint-disable-next-line
   }, [null]);
+
+  // Desktop menus open on hover and stay steady while the user moves towards
+  // a submenu: the menu path under the pointer gets the "seri-open" class
+  // (see custom-sericulture.scss). Leaving a menu, or crossing another item
+  // on the way to a submenu, does not close or switch it straight away; the
+  // change waits a moment and is cancelled if the pointer arrives in time.
+  useEffect(() => {
+    const nav = document.querySelector(".nk-header-menu > .nk-nav");
+    if (!nav) return undefined;
+    // Inside a dropdown: ms before another item's inner menu replaces the
+    // open one (lets the pointer cross items on its way to an inner menu).
+    const SWITCH_DELAY = 200;
+    const LEAVE_DELAY = 300; // ms a menu stays open after the pointer leaves
+    let timer = 0;
+
+    const isDesktop = () =>
+      window.getComputedStyle(nav).flexDirection === "row";
+
+    const pathFor = (target) => {
+      const path = [];
+      let li = target && target.closest ? target.closest("li.has-sub") : null;
+      while (li && nav.contains(li)) {
+        path.push(li);
+        li = li.parentElement ? li.parentElement.closest("li.has-sub") : null;
+      }
+      return path;
+    };
+
+    const setPath = (path, delay) => {
+      window.clearTimeout(timer);
+      const open = Array.from(nav.querySelectorAll("li.seri-open"));
+      const apply = () => {
+        open.forEach((li) => {
+          if (!path.includes(li)) li.classList.remove("seri-open");
+        });
+        path.forEach((li) => li.classList.add("seri-open"));
+      };
+      const closesSomething = open.some((li) => !path.includes(li));
+      if (closesSomething && delay > 0) timer = window.setTimeout(apply, delay);
+      else apply();
+    };
+
+    const onOver = (e) => {
+      if (!isDesktop()) return;
+      // On the top menu bar itself, switch menus instantly: no delay there.
+      const onTopBar = !e.target.closest(".nk-nav-sub");
+      setPath(pathFor(e.target), onTopBar ? 0 : SWITCH_DELAY);
+    };
+
+    // Esc closes every open menu.
+    const onKey = (e) => {
+      if (e.key === "Escape") setPath([], 0);
+    };
+    const onLeave = () => {
+      if (!isDesktop()) return;
+      setPath([], LEAVE_DELAY);
+    };
+
+    // Choosing a page closes the menus at once.
+    const onClick = (e) => {
+      if (e.target.closest("a.nk-nav-link:not(.nk-nav-toggle)")) setPath([], 0);
+    };
+
+    nav.addEventListener("pointerover", onOver);
+    nav.addEventListener("pointerleave", onLeave);
+    nav.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(timer);
+      nav.removeEventListener("pointerover", onOver);
+      nav.removeEventListener("pointerleave", onLeave);
+      nav.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  // Close any open menu after moving to another page.
+  useEffect(() => {
+    document
+      .querySelectorAll(".nk-header-menu li.seri-open")
+      .forEach((li) => li.classList.remove("seri-open"));
+  }, [location.pathname]);
+
+  // Keep the whole top menu on one row at any window width or browser zoom:
+  // measure the menu at its normal size and, if it is wider than the space
+  // available, shrink it (text and spacing together) just enough to fit.
+  // The scale is applied through --seri-menu-scale (custom-sericulture.scss).
+  useEffect(() => {
+    const nav = document.querySelector(".nk-header-menu > .nk-nav");
+    if (!nav) return undefined;
+    const root = document.documentElement;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      if (window.getComputedStyle(nav).flexDirection !== "row") {
+        // Mobile slide-out menu: normal size.
+        root.style.removeProperty("--seri-menu-scale");
+        return;
+      }
+      const items = nav.querySelectorAll(":scope > .nk-nav-item");
+      if (!items.length) return;
+      // The menu fits when the last top-level item ends inside the window.
+      // Only the visible row of items is checked, never the hidden dropdowns.
+      const lastItem = items[items.length - 1];
+      const rightLimit = document.documentElement.clientWidth - 8;
+      const fitsAt = (scale) => {
+        root.style.setProperty("--seri-menu-scale", String(scale));
+        return lastItem.getBoundingClientRect().right <= rightLimit;
+      };
+      // Normal size whenever it fits; otherwise the largest size that fits.
+      if (fitsAt(1)) return;
+      let low = 0.72; // smallest size: still comfortably readable
+      let high = 1;
+      for (let i = 0; i < 8; i += 1) {
+        const mid = (low + high) / 2;
+        if (fitsAt(mid)) low = mid;
+        else high = mid;
+      }
+      root.style.setProperty("--seri-menu-scale", low.toFixed(3));
+    };
+    const scheduleFit = () => {
+      if (!frame) frame = window.requestAnimationFrame(fit);
+    };
+    fit();
+    window.addEventListener("resize", scheduleFit);
+    // Menu items appear after the role permissions load: refit then too.
+    const mutations = new MutationObserver(scheduleFit);
+    mutations.observe(nav, { childList: true, subtree: true, characterData: true });
+    return () => {
+      window.removeEventListener("resize", scheduleFit);
+      mutations.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      root.style.removeProperty("--seri-menu-scale");
+    };
+  }, []);
 
   return (
     <MenuList>
@@ -3839,8 +4039,8 @@ function Menu() {
         </MenuItem>
       ) : null}
 
-      {/* Farmer Indent – visible in local development; in production enable with map code "FarmerIndent" */}
-      {showMenu.FarmerIndent || process.env.NODE_ENV === "development" ? (
+      {/* Farmer Indent – shown only to roles that have map code "FarmerIndent" (Role Config), in every environment */}
+      {showMenu.FarmerIndent ? (
         <MenuItem sub>
           <MenuItemLink
             text={t("Farmer Indent")}

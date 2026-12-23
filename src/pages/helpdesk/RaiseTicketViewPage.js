@@ -432,8 +432,18 @@ const [HelpDesks, setHelpDesks] = useState({});
           padding: 9px 14px;
           font-size: 13.5px;
           color: #2a3f5f;
-          background: #ffffff;
+          /* background-color only: the "background" shorthand also removed
+             the dropdown arrow image from the select boxes */
+          background-color: #ffffff;
           transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ticket-view .form-select {
+          padding-right: 38px;
+          cursor: pointer;
+        }
+        .ticket-view .form-select:disabled {
+          cursor: not-allowed;
+          background-color: #f3f6fa;
         }
         .ticket-view .form-control:focus,
         .ticket-view .form-select:focus {

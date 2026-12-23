@@ -382,7 +382,7 @@ function RolePages() {
         getList();
       })
       .catch((err) => {
-        saveError();
+        saveError(err);
       });
   };
 
@@ -403,7 +403,7 @@ function RolePages() {
         getList();
       })
       .catch((err) => {
-        saveError();
+        saveError(err);
       });
   };
 
@@ -416,11 +416,26 @@ function RolePages() {
     }).then(() => navigate("#"));
   };
 
-  const saveError = () => {
+  // Show why the server refused the save instead of a general message.
+  const saveError = (err) => {
+    const res = err?.response;
+    const data = res?.data;
+    let text = t("Something went wrong!");
+    if (data?.validationErrors && typeof data.validationErrors === "object") {
+      // e.g. { route: "Route must contain only letters and numbers" }
+      text = Object.values(data.validationErrors).join("\n");
+    } else if (data?.errorMessages?.length) {
+      const m = data.errorMessages[0];
+      text = m?.message?.[0]?.message || m?.message || String(m);
+    } else if (!res) {
+      text = t("The server could not be reached. Please check your connection and try again.");
+    } else if (res.status === 403) {
+      text = t("The server refused the save (403). Please log in again; if it still fails, ask the support team to check the master-data log.");
+    }
     Swal.fire({
       icon: "error",
       title: t("Save attempt was not successful"),
-      text: t("Something went wrong!"),
+      text,
     });
   };
 
