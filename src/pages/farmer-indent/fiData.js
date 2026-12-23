@@ -138,6 +138,7 @@ function toAssignment(a) {
     assignDate: a.assignDate,
     ratePer100: num(a.ratePer100),
     invoiceNo: str(a.invoiceNo),
+    grainageName: str(a.grainageName),
     marketed: Number(a.marketed) === 1,
     discarded: Number(a.discarded) === 1 ? { reason: a.discardReason, remarks: a.discardRemarks || "", date: a.discardedDate } : null,
   };
@@ -177,6 +178,9 @@ function setState(patch) {
 }
 const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
 
+// Read the store without loading it (shared widgets also used on the TSC screen)
+export const useFiState = () => useSyncExternalStore(subscribe, () => state);
+
 export function useFiStore() {
   const s = useSyncExternalStore(subscribe, () => state);
   useEffect(() => { if (state.status === "idle") fiActions.reload(); }, []);
@@ -202,6 +206,36 @@ async function post(path, body) {
   }
 }
 
+// get-overview / get-tsc-overview response -> store-shaped data (cropRecords input)
+export function parseOverview(d) {
+  const farmers = (d.farmers || []).map(toFarmer).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    status: "ready",
+    fromDate: d.fromDate,
+    farmers,
+    indents: (d.indents || []).map(toIndent),
+    assignments: (d.assignments || []).map(toAssignment),
+    inspections: (d.inspections || []).map(toInspection),
+    fitness: (d.fitness || []).map(toFitness),
+    harvests: d.harvests || [],
+    totals: { sales: Number(d.totals?.sales) || 0, dfls: Number(d.totals?.dfls) || 0, farmers: Number(d.totals?.farmers) || 0 },
+    tscs: [...new Set(farmers.map((f) => f.tsc).filter(Boolean))].sort(),
+  };
+}
+
+// TSC screen: DFLs assigned to the logged-in user's TSC (read-only, not kept in the grainage store)
+// days: how far back to load (default 12 months; the server allows up to 10 years)
+export async function loadTscOverview(tscMasterId, days = HISTORY_DAYS) {
+  try {
+    const { data } = await api.get(FI_API + "get-tsc-overview", { params: { days, tscMasterId: tscMasterId || undefined } });
+    const d = data || {};
+    if (d.error) return { ...EMPTY, status: "error", error: d.message, canPickTsc: !!d.canPickTsc };
+    return { ...EMPTY, ...parseOverview(d), tsc: d.tsc, canPickTsc: !!d.canPickTsc };
+  } catch (err) {
+    return { ...EMPTY, status: "error", error: errorText(err, "Could not load assigned DFLs") };
+  }
+}
+
 let loading = null;
 export const fiActions = {
   reload() {
@@ -214,20 +248,10 @@ export const fiActions = {
       .then(([ov, su]) => {
         const d = ov.data || {};
         if (d.error) { setState({ ...EMPTY, status: "error", error: d.message }); return; }
-        const farmers = (d.farmers || []).map(toFarmer).sort((a, b) => a.name.localeCompare(b.name));
         setState({
-          status: "ready",
+          ...parseOverview(d),
           grainage: d.grainage,
           grainageId: d.grainage?.id,
-          fromDate: d.fromDate,
-          farmers,
-          indents: (d.indents || []).map(toIndent),
-          assignments: (d.assignments || []).map(toAssignment),
-          inspections: (d.inspections || []).map(toInspection),
-          fitness: (d.fitness || []).map(toFitness),
-          harvests: d.harvests || [],
-          totals: { sales: Number(d.totals?.sales) || 0, dfls: Number(d.totals?.dfls) || 0, farmers: Number(d.totals?.farmers) || 0 },
-          tscs: [...new Set(farmers.map((f) => f.tsc).filter(Boolean))].sort(),
           ...(su ? { supplyUnits: (su.data || []).map(toSupplyUnit) } : {}),
         });
       })

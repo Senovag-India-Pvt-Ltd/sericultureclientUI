@@ -8,7 +8,7 @@ import DataTable from "../../components/AppDataTable";
 import Layout from "../../layout/default";
 import Block from "../../components/Block/Block";
 import { Icon } from "../../components";
-import { useFiStore, cropRecords, fiActions } from "./fiData";
+import { useFiStore, useFiState, cropRecords, fiActions } from "./fiData";
 
 export const FI_BASE = "/seriui/farmer-indent";
 
@@ -29,7 +29,7 @@ export function useOpenExisting() {
   return (key, farmer, extra = {}) => navigate(EXISTING[key], { state: { fruitsId: farmer?.fruitsId, from: "farmer-indent", ...extra } });
 }
 
-const css = `
+export const FI_CSS = `
   .fi-page { --fi-primary:#1e67a8; --fi-primary-dark:#0d4f8a; --fi-soft:#eef5fc; --fi-border:#dbe6f3; --fi-text:#1f2d3d; --fi-muted:#6b7a8c; }
   .fi-header { padding:18px 22px; border-radius:16px; color:#fff; margin-bottom:14px;
     background: radial-gradient(circle at 90% -40%, rgba(255,255,255,.22) 0, transparent 45%), linear-gradient(100deg,#0d4f8a 0%,#1e67a8 55%,#3b8dd6 100%);
@@ -214,7 +214,7 @@ export function FiPage({ title, subtitle, actions, children }) {
   const s = useFiStore();
   return (
     <Layout title={title}>
-      <style>{css}</style>
+      <style>{FI_CSS}</style>
       <div className="fi-page">
         <Block.Head>
           <div className="fi-header">
@@ -477,7 +477,7 @@ export const snoColumn = (t) => ({ name: t("S.No"), width: "88px", selector: (r)
 // onPdf(rows, subtitle): downloads a server-made PDF instead of opening the print view
 export function FiTable({ columns, data, exportCols, fileName, title, subtitle = "", empty, emptyIcon = "inbox", conditionalRowStyles, onExcel, onPdf, toolbarRight, showCopy = true }) {
   const { t } = useTranslation();
-  const s = useFiStore();
+  const s = useFiState();
   const [perPage, setPerPage] = useState(readPerPage);
   const [pdfBusy, setPdfBusy] = useState(false);
   const rows = useMemo(() => data.map((r, i) => ({ ...r, __sno: i + 1 })), [data]);

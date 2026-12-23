@@ -349,6 +349,7 @@ function Menu() {
 
     ChawkiManagement: false,
     FarmerIndent: false,
+    TscAssignedDfls: false,
     ChawkiManagement_ChawkiManagement: false,
 
     TargetSetting: false,
@@ -4039,8 +4040,9 @@ function Menu() {
         </MenuItem>
       ) : null}
 
-      {/* Farmer Indent – shown only to roles that have map code "FarmerIndent" (Role Config), in every environment */}
-      {showMenu.FarmerIndent ? (
+      {/* Farmer Indent – shown only to roles with map code "FarmerIndent" (grainage pages)
+          and/or "TscAssignedDfls" (TSC page, DB-SCRIPTS/36), in production; always visible in local development */}
+      {showMenu.FarmerIndent || showMenu.TscAssignedDfls || process.env.NODE_ENV === "development" ? (
         <MenuItem sub>
           <MenuItemLink
             text={t("Farmer Indent")}
@@ -4049,6 +4051,14 @@ function Menu() {
             sub
           />
           <MenuSub>
+            {/* TSC – DFLs assigned to the logged-in user's TSC */}
+            {showMenu.TscAssignedDfls || process.env.NODE_ENV === "development" ? (
+              <MenuItem>
+                <MenuItemLink text={t("TSC Assigned DFLs")} to="/seriui/farmer-indent/tsc-assigned-dfls" />
+              </MenuItem>
+            ) : null}
+            {showMenu.FarmerIndent || process.env.NODE_ENV === "development" ? (
+            <>
             <MenuItem>
               <MenuItemLink text={t("Grainage Dashboard")} to="/seriui/farmer-indent/dashboard" />
             </MenuItem>
@@ -4093,6 +4103,8 @@ function Menu() {
                 </MenuItem>
               </MenuSub>
             </MenuItem>
+            </>
+            ) : null}
           </MenuSub>
         </MenuItem>
       ) : null}

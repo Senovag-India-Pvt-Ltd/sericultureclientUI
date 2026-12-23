@@ -572,6 +572,7 @@ import HomePage from "../pages/stake-holder/HomePage";
 import FiFarmerList from "../pages/farmer-indent/FiFarmerList";
 import FiIndentManagement from "../pages/farmer-indent/FiIndentManagement";
 import FiAssignedDfls from "../pages/farmer-indent/FiAssignedDfls";
+import FiTscAssignedDfls from "../pages/farmer-indent/FiTscAssignedDfls";
 import FiStageWiseCrop from "../pages/farmer-indent/FiStageWiseCrop";
 import FiCropInspection from "../pages/farmer-indent/FiCropInspection";
 import FiFitnessCertificate from "../pages/farmer-indent/FiFitnessCertificate";
@@ -1525,6 +1526,7 @@ function Router() {
             <Route path="farmer-indent/farmer-list" element={<FiFarmerList />} />
             <Route path="farmer-indent/indents" element={<FiIndentManagement />} />
             <Route path="farmer-indent/assigned-dfls" element={<FiAssignedDfls />} />
+            <Route path="farmer-indent/tsc-assigned-dfls" element={<FiTscAssignedDfls />} />
             <Route path="farmer-indent/stage-wise-crop" element={<FiStageWiseCrop />} />
             <Route path="farmer-indent/crop-inspection" element={<FiCropInspection />} />
             <Route path="farmer-indent/fitness-certificate" element={<FiFitnessCertificate />} />

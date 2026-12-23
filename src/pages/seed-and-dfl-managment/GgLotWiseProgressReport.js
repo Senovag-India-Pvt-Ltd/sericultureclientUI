@@ -52,6 +52,7 @@ const COLUMNS = [
   { key: "received_dfls", label: "Rec DFLs", kn: "ಪಡೆದ ಮೊಟ್ಟೆ", align: "right" },
   { key: "received_dfls_pct", label: "Rec %", kn: "ಪಡೆದ %", align: "right", pct: true },
   { key: "dfl_date", label: "Laid on Date", kn: "ಮೊಟ್ಟೆ ಇಟ್ಟ ದಿನಾಂಕ", align: "center", min: "140px" },
+  { key: "hatching_date", label: "Hatching Date", kn: "ಮೊಟ್ಟೆ ಒಡೆಯುವ ದಿನಾಂಕ", align: "center", min: "130px" },
   { key: "yield_per_cocoon", label: "Yield / Cocoon", kn: "ಒಟ್ಟು ಗೂಡಿಗೆ ಇಳುವರಿ", align: "right" },
 ];
 
