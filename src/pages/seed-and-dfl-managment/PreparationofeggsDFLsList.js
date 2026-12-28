@@ -255,10 +255,6 @@ function PreparationofeggsDFLsList() {
     // navigate("/seriui/training Schedule");
   };
 
-  const handleAddEggs = (_id) => {
-    navigate(`/seriui/Preparation-of-eggs-DFLs-add/${_id}`);
-    // navigate("/seriui/training Schedule");
-  };
 
  
   const deleteError = () => {
@@ -477,17 +473,6 @@ function PreparationofeggsDFLsList() {
             <Icon name="edit" />
             <span>{t("Edit")}</span>
           </Button>
-          <Button
-            variant="info"
-            size="sm"
-            onClick={() => handleAddEggs(row.id)}
-            className="d-inline-flex align-items-center gap-1 shadow-sm text-white text-nowrap"
-            style={{ borderRadius: "6px", fontWeight: 500, fontSize: "12.5px", paddingInline: "10px" }}
-            title={t("Add DFLs")}
-          >
-            <Icon name="plus-circle" />
-            <span>{t("Add DFLs")}</span>
-          </Button>
           {/* <Button
             variant="danger"
             size="sm"
@@ -530,8 +515,8 @@ function PreparationofeggsDFLsList() {
       ),
       sortable: false,
       hide: "md",
-      width: "540px",
-      minWidth: "540px",
+      width: "440px",
+      minWidth: "440px",
       grow: 0,
     },
 

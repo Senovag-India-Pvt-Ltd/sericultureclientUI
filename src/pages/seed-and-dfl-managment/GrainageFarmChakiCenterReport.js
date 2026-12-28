@@ -181,7 +181,7 @@ function GrainageFarmChakiCenterReport() {
           const backendMsg = typeof data === "string"
             ? data
             : (data?.message || data?.error || data?.errorMessage || data?.error_description);
-          showErr(t("Fetch Failed", { ns: "reports" }), backendMsg || err?.message || t("Failed to load the Farm Chaki Center report.", { ns: "reports" }));
+          showErr(t("Fetch Failed", { ns: "reports" }), backendMsg || err?.message || t("Failed to load the Farm Krishi Kshetra report.", { ns: "reports" }));
         }
       } finally {
       setIsLoading(false);
@@ -213,7 +213,7 @@ function GrainageFarmChakiCenterReport() {
       a.href = url;
       const m = Number(filter.month);
       const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-      a.download = `farm_chaki_center_${filter.farmId}_${year}_${m}.xlsx`;
+      a.download = `farm_krishi_kshetra_${filter.farmId}_${year}_${m}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -254,19 +254,19 @@ function GrainageFarmChakiCenterReport() {
   }, [dataRows]);
 
   return (
-    <Layout title={t("Farm Chaki Center Monthly Report", { ns: "reports" })}>
+    <Layout title={t("Farm Krishi Kshetra Monthly Report", { ns: "reports" })}>
       <Block.Head>
         <Block.HeadBetween>
           <Block.HeadContent>
             <Block.Title tag="h2">
-              {t("ಚಾಕಿ ಕೇಂದ್ರ ಮಾಸಿಕ ವಿವರಗಳು")}
+              ಕೃಷಿ ಕ್ಷೇತ್ರ ಮಾಸಿಕ ವಿವರಗಳು
               <span style={{
                 display: "inline-flex", alignItems: "center", gap: "4px",
                 background: "linear-gradient(135deg,#fef3c7,#fde68a)",
                 color: "#92400e", padding: "2px 10px", borderRadius: "20px",
                 fontSize: "10.5px", fontWeight: 800, marginLeft: "8px",
                 border: "1px solid #fcd34d", verticalAlign: "middle",
-              }}>{t("Farm · Chaki Center", { ns: "reports" })}</span>
+              }}>{t("Farm · Krishi Kshetra", { ns: "reports" })}</span>
             </Block.Title>
           </Block.HeadContent>
         </Block.HeadBetween>
@@ -285,10 +285,10 @@ function GrainageFarmChakiCenterReport() {
             <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: "rgba(255,255,255,.18)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", backdropFilter: "blur(6px)" }}>🪴</div>
             <div style={{ flex: 1 }}>
               <div style={{ color: "#fff", fontWeight: 800, fontSize: "15px", lineHeight: 1.2, letterSpacing: ".01em" }}>
-                ಚಾಕಿ ಕೇಂದ್ರ ಮಾಸಿಕ ವಿವರಗಳು
+                ಕೃಷಿ ಕ್ಷೇತ್ರ ಮಾಸಿಕ ವಿವರಗಳು
                 <span style={{ background: "rgba(255,255,255,.22)", padding: "2px 9px", borderRadius: "12px", marginLeft: "8px", fontSize: "10.5px", fontWeight: 800 }}>{t("Farm")}</span>
               </div>
-              <div style={{ color: "rgba(255,255,255,.85)", fontSize: "11px", marginTop: "2px" }}>Chaki Center Monthly — Top 2 harvested lots + Top 2 in-progress lots, side by side</div>
+              <div style={{ color: "rgba(255,255,255,.85)", fontSize: "11px", marginTop: "2px" }}>Krishi Kshetra Monthly — Top 2 harvested lots + Top 2 in-progress lots, side by side</div>
             </div>
             {hasReport && (
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -385,7 +385,7 @@ function GrainageFarmChakiCenterReport() {
                 fontWeight: 800, fontSize: "15px", letterSpacing: ".02em",
                 textAlign: "center",
               }}>
-                ಚಾಕಿ ಕೇಂದ್ರ ಮಾಸಿಕ ವಿವರಗಳು &nbsp;·&nbsp; Chaki Center Monthly Details
+                ಕೃಷಿ ಕ್ಷೇತ್ರ ಮಾಸಿಕ ವಿವರಗಳು &nbsp;·&nbsp; Krishi Kshetra Monthly Details
                 <div style={{ fontSize: "12px", fontWeight: 600, opacity: .9, marginTop: "4px" }}>
                   {farmDisplay} &nbsp;·&nbsp; {monthKn} {monthYear || ""}
                 </div>
@@ -535,7 +535,7 @@ function GrainageFarmChakiCenterReport() {
               <div style={{ background: "linear-gradient(135deg,#ecfdf5,#eef2ff)", padding: "12px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", borderTop: "1.5px solid #c7d2fe" }}>
                 <span style={{ fontSize: "12px", color: "#4338ca", fontWeight: 600 }}>
                   {farmDisplay} — {monthLabel} {monthKn} {monthYear}
-                  &nbsp;·&nbsp; ಚಾಕಿ ಕೇಂದ್ರ / {t("Chaki Center", { ns: "reports" })}
+                  &nbsp;·&nbsp; ಕೃಷಿ ಕ್ಷೇತ್ರ / Krishi Kshetra
                 </span>
                 <div className="d-flex gap-2 flex-wrap">
                   <button type="button" onClick={handlePdf} disabled={isDownloadingPdf} style={btn("linear-gradient(135deg,#b91c1c,#dc2626)", "0 2px 8px rgba(185,28,28,.25)", isDownloadingPdf)}>

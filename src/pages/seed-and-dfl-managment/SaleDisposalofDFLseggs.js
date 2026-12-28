@@ -67,7 +67,8 @@ function SaleDisposalofDFLseggs() {
       if (selectedLot) {
         setData((prev) => ({
           ...prev,
-          numberOfDflsDisposed: selectedLot.dflsObtained || "", // Use fallback if `dflsObtained` is null
+          // what is still left in the lot (obtained minus earlier sales), not the lot total
+          numberOfDflsDisposed: selectedLot.remainingDfls ?? selectedLot.dflsObtained ?? "",
           laidOnDate: selectedLot.laidOnDate
             ? new Date(selectedLot.laidOnDate) // Convert to Date object
             : null,
@@ -217,6 +218,7 @@ function SaleDisposalofDFLseggs() {
             saveError(response.data.message);
           } else {
             discardSuccess(response.data.invoice_no);
+            getLotEggPreparationList(); // lot remaining changed
             // Reset form data if needed
             setData({
               lotNumber: "",
@@ -264,6 +266,7 @@ function SaleDisposalofDFLseggs() {
               .then(() => navigate("/seriui/farmer-indent/assigned-dfls"));
           } else {
             saveSuccess(response.data.invoice_no);
+            getLotEggPreparationList(); // lot remaining changed
             setData({
               lotNumber: "",
               eggSheetNumbers: "",

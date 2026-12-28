@@ -5,6 +5,7 @@ import Block from "../../components/Block/Block";
 import api from "../../services/auth/api";
 import Swal from "sweetalert2";
 import { useTranslation } from "react-i18next";
+import { tierLabels, filterGrainagesByTier } from "./grainageReportTier";
 
 const baseURL        = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
 const baseURLSeedDFL = process.env.REACT_APP_API_BASE_URL_SEED_DFL;
@@ -87,8 +88,9 @@ const isSectionHeader = (row) => {
   return (sn === "25" || sn === "30") && sub === "";
 };
 
-function GrainageP3GrainageMonthlyReport() {
+function GrainageP3GrainageMonthlyReport({ tier = "P3" }) {
   const { t, i18n } = useTranslation();
+  const L = tierLabels(tier);
 
   const [filter, setFilter] = useState({ grainageId: "", financialYearMasterId: "", month: "" });
   const [fyStartYear, setFyStartYear] = useState(null);
@@ -104,7 +106,7 @@ function GrainageP3GrainageMonthlyReport() {
 
   useEffect(() => {
     api.get(baseURL + "grainageMaster/get-all")
-      .then((r) => setGrainageList(r.data.content.grainageMaster || []))
+      .then((r) => setGrainageList(filterGrainagesByTier(r.data.content.grainageMaster, tier)))
       .catch(() => setGrainageList([]));
 
     api.get(baseURL + "financialYearMaster/get-all")
@@ -120,7 +122,7 @@ function GrainageP3GrainageMonthlyReport() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [tier]);
 
   const extractYear = (str) => {
     if (!str) return null;
@@ -166,7 +168,7 @@ function GrainageP3GrainageMonthlyReport() {
   const params = () => {
     const m = Number(filter.month);
     const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-    return { grainageId: filter.grainageId, year, month: m };
+    return { grainageId: filter.grainageId, year, month: m, tier: L.tier };
   };
 
   const handleView = async (e) => {
@@ -189,7 +191,7 @@ function GrainageP3GrainageMonthlyReport() {
           const backendMsg = typeof data === "string"
             ? data
             : (data?.message || data?.error || data?.errorMessage || data?.error_description);
-          showErr(t("Fetch Failed", { ns: "reports" }), backendMsg || err?.message || t("Failed to load the P3 Grainage Monthly Progress report.", { ns: "reports" }));
+          showErr(t("Fetch Failed", { ns: "reports" }), backendMsg || err?.message || t(L.tt("Failed to load the P3 Grainage Monthly Progress report."), { ns: "reports" }));
         }
       } finally {
       setIsLoading(false);
@@ -221,7 +223,7 @@ function GrainageP3GrainageMonthlyReport() {
       a.href = url;
       const m = Number(filter.month);
       const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-      a.download = `p3_grainage_monthly_${filter.grainageId}_${year}_${m}.xlsx`;
+      a.download = `${L.key}_grainage_monthly_${filter.grainageId}_${year}_${m}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -270,19 +272,19 @@ function GrainageP3GrainageMonthlyReport() {
   const dfPct = kpiDflsTotal > 0 ? Math.round((kpiDiseaseFree / kpiDflsTotal) * 100) : null;
 
   return (
-    <Layout title={t("P3 Grainage Monthly Progress Report", { ns: "reports" })}>
+    <Layout title={t(L.tt("P3 Grainage Monthly Progress Report"), { ns: "reports" })}>
       <Block.Head>
         <Block.HeadBetween>
           <Block.HeadContent>
             <Block.Title tag="h2">
-              {t("ಪಿ3 ಬಿತ್ತನೆಕೋಠಿ — ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ")}
+              {t(L.tt("ಪಿ3 ಬಿತ್ತನೆಕೋಠಿ — ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ"))}
               <span style={{
                 display: "inline-flex", alignItems: "center", gap: "4px",
                 background: "linear-gradient(135deg,#fef3c7,#fde68a)",
                 color: "#92400e", padding: "2px 10px", borderRadius: "20px",
                 fontSize: "10.5px", fontWeight: 800, marginLeft: "8px",
                 border: "1px solid #fcd34d", verticalAlign: "middle",
-              }}>{t("P3 · 31-row form", { ns: "reports" })}</span>
+              }}>{t(L.tt("P3 · 31-row form"), { ns: "reports" })}</span>
             </Block.Title>
           </Block.HeadContent>
         </Block.HeadBetween>
@@ -301,10 +303,10 @@ function GrainageP3GrainageMonthlyReport() {
             <div style={{ width: "42px", height: "42px", borderRadius: "12px", background: "rgba(255,255,255,.18)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", backdropFilter: "blur(6px)" }}>📋</div>
             <div style={{ flex: 1 }}>
               <div style={{ color: "#fff", fontWeight: 800, fontSize: "15px", lineHeight: 1.2, letterSpacing: ".01em" }}>
-                ಪಿ3 ಬಿತ್ತನೆಕೋಠಿ ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ
-                <span style={{ background: "rgba(255,255,255,.22)", padding: "2px 9px", borderRadius: "12px", marginLeft: "8px", fontSize: "10.5px", fontWeight: 800 }}>P3</span>
+                {L.K3} ಬಿತ್ತನೆಕೋಠಿ ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ
+                <span style={{ background: "rgba(255,255,255,.22)", padding: "2px 9px", borderRadius: "12px", marginLeft: "8px", fontSize: "10.5px", fontWeight: 800 }}>{L.T3}</span>
               </div>
-              <div style={{ color: "rgba(255,255,255,.85)", fontSize: "11px", marginTop: "2px" }}>P3 Grainage (Bittanekothi) Monthly Progress Report — Current Year vs Previous Year (31 rows)</div>
+              <div style={{ color: "rgba(255,255,255,.85)", fontSize: "11px", marginTop: "2px" }}>{L.T3} Grainage (Bittanekothi) Monthly Progress Report — Current Year vs Previous Year (31 rows)</div>
             </div>
             {hasReport && (
               <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -411,9 +413,9 @@ function GrainageP3GrainageMonthlyReport() {
                 fontWeight: 800, fontSize: "15px", letterSpacing: ".02em",
                 textAlign: "center",
               }}>
-                ಪಿ3 ಬಿತ್ತನೆಕೋಠಿ &nbsp;·&nbsp; P3 Grainage (Bittanekothi) Monthly Progress Report
+                {L.K3} ಬಿತ್ತನೆಕೋಠಿ &nbsp;·&nbsp; {L.T3} Grainage (Bittanekothi) Monthly Progress Report
                 <div style={{ fontSize: "12px", fontWeight: 600, opacity: .9, marginTop: "4px" }}>
-                  ಸರ್ಕಾರಿ ರೇಷ್ಮೆ ಕೃಷಿ ಪಿ3 ಬಿತ್ತನೆಕೋಠಿ ವಿಭಾಗ, {grainageDisplay} &nbsp;·&nbsp; {monthKn} {monthYear || ""}
+                  ಸರ್ಕಾರಿ ರೇಷ್ಮೆ ಕೃಷಿ {L.K3} ಬಿತ್ತನೆಕೋಠಿ ವಿಭಾಗ, {grainageDisplay} &nbsp;·&nbsp; {monthKn} {monthYear || ""}
                 </div>
               </div>
 
@@ -645,7 +647,7 @@ function GrainageP3GrainageMonthlyReport() {
               <div style={{ background: "linear-gradient(135deg,#ecfdf5,#eef2ff)", padding: "12px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", borderTop: "1.5px solid #c7d2fe" }}>
                 <span style={{ fontSize: "12px", color: "#4338ca", fontWeight: 600 }}>
                   {grainageDisplay} — {monthLabel} {monthKn} {monthYear}
-                  &nbsp;·&nbsp; ಪಿ3 / {t("P3 Grainage Monthly Progress Report", { ns: "reports" })}
+                  &nbsp;·&nbsp; {L.K3} / {t(L.tt("P3 Grainage Monthly Progress Report"), { ns: "reports" })}
                 </span>
                 <div className="d-flex gap-2 flex-wrap">
                   <button type="button" onClick={handlePdf} disabled={isDownloadingPdf} style={btn("linear-gradient(135deg,#b91c1c,#dc2626)", "0 2px 8px rgba(185,28,28,.25)", isDownloadingPdf)}>

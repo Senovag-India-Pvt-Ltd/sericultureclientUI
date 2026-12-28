@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { useEffect } from "react";
 import api from "../../../src/services/auth/api";
+import { getGrainageLotDefaults, toLocalDate, asField } from "../../services/lotDefaults";
 import DatePicker from "react-datepicker";
 import { Icon } from "../../components";
 import { useTranslation } from "react-i18next";
@@ -49,6 +50,69 @@ function Preservationofseedcocoonforprocessing() {
   };
 
   const [validated, setValidated] = useState(false);
+
+  // After the Lot Number is entered, pre-fill the details the farm sent with that
+  // lot (latest Supply / Dispatch of Cocoons to this grainage): farm, race, line,
+  // crop number, spun-on dates, supply date, quantities and rate. All stay editable.
+  // Generation number and screening batch are shown for reference (no field here).
+  const [lotInfo, setLotInfo] = useState({ status: "", lot: "", d: null });
+  const pick = (v, fallback) =>
+    v === null || v === undefined || v === "" ? fallback : v;
+
+  useEffect(() => {
+    const lot = String(data.lotNumber || "").trim();
+    if (!lot) {
+      setLotInfo({ status: "", lot: "", d: null });
+      return undefined;
+    }
+    // wait until the user stops typing
+    const timer = setTimeout(() => {
+      setLotInfo({ status: "loading", lot, d: null });
+      getGrainageLotDefaults(lot)
+        .then((d) => {
+          setLotInfo((cur) =>
+            cur.lot !== lot ? cur : { status: d ? "filled" : "none", lot, d }
+          );
+          if (!d) return;
+          setData((prev) =>
+            String(prev.lotNumber || "").trim() !== lot
+              ? prev
+              : {
+                  ...prev,
+                  farmId: pick(asField(d.farmUserMasterId), prev.farmId),
+                  nameOfTheGovernmentSeedFarmOrFarmer: pick(
+                    asField(d.farmName),
+                    prev.nameOfTheGovernmentSeedFarmOrFarmer
+                  ),
+                  raceId: pick(asField(d.raceId), prev.raceId),
+                  lineNameId: pick(asField(d.lineNameId), prev.lineNameId),
+                  cropNumber: pick(asField(d.cropNumber), prev.cropNumber),
+                  spunOnDate: pick(toLocalDate(d.spunOnDate), prev.spunOnDate),
+                  spunOnToDate: pick(toLocalDate(d.spunOnToDate), prev.spunOnToDate),
+                  dateOfSeedCocoonSupply: pick(
+                    toLocalDate(d.dateOfSupply),
+                    prev.dateOfSeedCocoonSupply
+                  ),
+                  bedNumberOrKgsOfCocoonsSupplied: pick(
+                    asField(d.cocoonsSuppliedInKg),
+                    prev.bedNumberOrKgsOfCocoonsSupplied
+                  ),
+                  cacoonSuppliedNumbers: pick(
+                    asField(d.cocoonsDispatched),
+                    prev.cacoonSuppliedNumbers
+                  ),
+                  ratePerKg: pick(asField(d.rate), prev.ratePerKg),
+                }
+          );
+        })
+        .catch(() => {
+          setLotInfo((cur) =>
+            cur.lot !== lot ? cur : { status: "none", lot, d: null }
+          );
+        });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [data.lotNumber]);
 
   const handleDateChange = (date, type) => {
     setData({ ...data, [type]: date });
@@ -385,6 +449,24 @@ useEffect(() => {
                         type="text"
                         placeholder={t("Enter Lot Number")}
                       />
+                      {lotInfo.status === "loading" && (
+                        <small className="text-muted d-block mt-1">
+                          {t("Fetching lot details...")}
+                        </small>
+                      )}
+                      {lotInfo.status === "filled" && lotInfo.d && (
+                        <small className="text-success d-block mt-1">
+                          {t("Filled from the farm dispatch of this lot (you can change them)")}
+                          {lotInfo.d.lineName ? ` · ${t("Line")}: ${lotInfo.d.lineName}` : ""}
+                          {lotInfo.d.generationNumber ? ` · ${t("Generation Number")}: ${lotInfo.d.generationNumber}` : ""}
+                          {lotInfo.d.screeningBatchNo ? ` · ${t("Screening Batch No")}: ${lotInfo.d.screeningBatchNo}` : ""}
+                        </small>
+                      )}
+                      {lotInfo.status === "none" && (
+                        <small className="text-warning d-block mt-1">
+                          {t("No farm dispatch found for this lot to your grainage. Please enter the details.")}
+                        </small>
+                      )}
                     </div>
                   </Form.Group>
                 </Col>

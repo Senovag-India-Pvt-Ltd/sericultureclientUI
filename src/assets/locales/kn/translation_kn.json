@@ -5199,6 +5199,18 @@
     "Marketed": "ಮಾರುಕಟ್ಟೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
     "Good": "ಉತ್ತಮ",
     "Average": "ಸಾಧಾರಣ",
-    "Poor": "ಕಳಪೆ"
+    "Poor": "ಕಳಪೆ",
+    "Fetching lot details...": "ಲಾಟ್ ವಿವರಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...",
+    "Line details, screening batch and generation number filled from this lot (you can change them)": "ಈ ಲಾಟ್‌ನಿಂದ ಲೈನ್ ವಿವರ, ಸ್ಕ್ರೀನಿಂಗ್ ಬ್ಯಾಚ್ ಮತ್ತು ಜನರೇಶನ್ ಸಂಖ್ಯೆ ತುಂಬಲಾಗಿದೆ (ನೀವು ಬದಲಾಯಿಸಬಹುದು)",
+    "No earlier details found for this lot. Please enter them.": "ಈ ಲಾಟ್‌ಗೆ ಹಿಂದಿನ ವಿವರಗಳು ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಮೂದಿಸಿ.",
+    "Filled from the farm dispatch of this lot (you can change them)": "ಈ ಲಾಟ್‌ನ ಫಾರ್ಮ್ ರವಾನೆಯಿಂದ ತುಂಬಲಾಗಿದೆ (ನೀವು ಬದಲಾಯಿಸಬಹುದು)",
+    "No farm dispatch found for this lot to your grainage. Please enter the details.": "ಈ ಲಾಟ್‌ಗೆ ನಿಮ್ಮ ಗ್ರೈನೇಜ್‌ಗೆ ಫಾರ್ಮ್ ರವಾನೆ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.",
+    "DFL Details": "ಡಿಎಫ್‌ಎಲ್ ವಿವರಗಳು",
+    "Multiple DFL Details": "ಬಹು ಡಿಎಫ್‌ಎಲ್ ವಿವರಗಳು",
+    "Add DFL Details": "ಡಿಎಫ್‌ಎಲ್ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ",
+    "If this lot has more DFL batches, click Add DFL Details to enter each batch here. They are saved together with this lot.": "ಈ ಲಾಟ್‌ನಲ್ಲಿ ಹೆಚ್ಚಿನ ಡಿಎಫ್‌ಎಲ್ ಬ್ಯಾಚ್‌ಗಳಿದ್ದರೆ, ಪ್ರತಿ ಬ್ಯಾಚ್ ನಮೂದಿಸಲು ಡಿಎಫ್‌ಎಲ್ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ ಕ್ಲಿಕ್ ಮಾಡಿ. ಅವು ಈ ಲಾಟ್ ಜೊತೆಗೆ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.",
+    "Total DFLs obtained for this lot": "ಈ ಲಾಟ್‌ಗೆ ಪಡೆದ ಒಟ್ಟು ಡಿಎಫ್‌ಎಲ್‌ಗಳು",
+    "Main entry": "ಮುಖ್ಯ ನಮೂದು",
+    "Additional": "ಹೆಚ್ಚುವರಿ"
 }
 }

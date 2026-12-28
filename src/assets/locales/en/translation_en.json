@@ -5023,6 +5023,18 @@
     "Found: {{name}}": "Found: {{name}}",
     "Not available: {{message}}": "Not available: {{message}}",
     "no response": "no response",
-    "Continue: Farmer Registration": "Continue: Farmer Registration"
+    "Continue: Farmer Registration": "Continue: Farmer Registration",
+    "Fetching lot details...": "Fetching lot details...",
+    "Line details, screening batch and generation number filled from this lot (you can change them)": "Line details, screening batch and generation number filled from this lot (you can change them)",
+    "No earlier details found for this lot. Please enter them.": "No earlier details found for this lot. Please enter them.",
+    "Filled from the farm dispatch of this lot (you can change them)": "Filled from the farm dispatch of this lot (you can change them)",
+    "No farm dispatch found for this lot to your grainage. Please enter the details.": "No farm dispatch found for this lot to your grainage. Please enter the details.",
+    "DFL Details": "DFL Details",
+    "Multiple DFL Details": "Multiple DFL Details",
+    "Add DFL Details": "Add DFL Details",
+    "If this lot has more DFL batches, click Add DFL Details to enter each batch here. They are saved together with this lot.": "If this lot has more DFL batches, click Add DFL Details to enter each batch here. They are saved together with this lot.",
+    "Total DFLs obtained for this lot": "Total DFLs obtained for this lot",
+    "Main entry": "Main entry",
+    "Additional": "Additional"
 }
 }

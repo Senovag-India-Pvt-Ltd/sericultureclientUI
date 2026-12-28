@@ -105,6 +105,48 @@ function PreparationofeggsDFLs() {
     setData({ ...data, [type]: date });
   };
 
+  // ---- multiple DFL details (extra batches of the same lot, saved together with the main entry) ----
+  const emptyDflBatch = () => ({
+    dateOfMothEmergence: "",
+    laidOnDate: "",
+    eggSheetSerialNumber: "",
+    numberOfPairs: "",
+    numberOfRejection: "",
+    dflsObtained: "",
+    testResults: "",
+    additionalRemarks: "",
+  });
+
+  const [dflBatches, setDflBatches] = useState([]);
+
+  const addDflBatch = () => setDflBatches((prev) => [...prev, emptyDflBatch()]);
+
+  const removeDflBatch = (index) =>
+    setDflBatches((prev) => prev.filter((_, i) => i !== index));
+
+  const handleBatchInput = (index, name, value) => {
+    setDflBatches((prev) =>
+      prev.map((batch, i) => {
+        if (i !== index) return batch;
+        const next = { ...batch, [name]: value };
+        // DFLs obtained = number of pairs - number of rejection (same rule as the main entry)
+        if (name === "numberOfPairs" || name === "numberOfRejection") {
+          const pairs = parseInt(next.numberOfPairs) || 0;
+          const rejection = parseInt(next.numberOfRejection) || 0;
+          next.dflsObtained =
+            next.numberOfPairs === "" && next.numberOfRejection === "" ? "" : pairs - rejection;
+        }
+        return next;
+      })
+    );
+  };
+
+  const batchDflsTotal = dflBatches.reduce(
+    (sum, b) => sum + (parseInt(b.dflsObtained) || 0),
+    0
+  );
+  const mainDfls = parseInt(data.dflsObtained) || 0;
+
   const handleInputsForLotNumber = (e) => {
   const { name, value } = e.target;
   setData((prev) => ({
@@ -151,8 +193,20 @@ function PreparationofeggsDFLs() {
       const formattedBoxingDate = formatDate(data.laidOnDate);
       // const formattedDateOfDisposal = formatDate(data.spunOnDate);
       // const formattedExpectedDateOfHatching = formatDate(data.hatchingDate);
+      const toNumberOrNull = (v) => (v === "" || v === null || v === undefined ? null : Number(v));
+      const additionalDfls = dflBatches.map((b) => ({
+        dateOfMothEmergence: formatDate(b.dateOfMothEmergence),
+        laidOnDate: formatDate(b.laidOnDate),
+        eggSheetSerialNumber: b.eggSheetSerialNumber,
+        numberOfPairs: toNumberOrNull(b.numberOfPairs),
+        numberOfRejection: toNumberOrNull(b.numberOfRejection),
+        dflsObtained: toNumberOrNull(b.dflsObtained),
+        testResults: b.testResults,
+        additionalRemarks: b.additionalRemarks,
+      }));
       const payload = {
         ...data,
+        additionalDfls,
         dateOfMothEmergence: formattedReleaseDate,
         laidOnDate: formattedBoxingDate,
         // spunOnDate: formattedDateOfDisposal,
@@ -220,6 +274,7 @@ function PreparationofeggsDFLs() {
       lotNumber: "",
       autoGenerateLot: "no",
     });
+    setDflBatches([]);
     setValidated(false);
   };
 
@@ -724,87 +779,6 @@ function PreparationofeggsDFLs() {
                             </Form.Group>
                           </Col>
 
-                          <Col lg="2">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="dateOfMothEmergence">
-                                {t("Date of moth emergence")}
-                                <span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <DatePicker
-                                  selected={data.dateOfMothEmergence}
-                                  onChange={(date) =>
-                                    handleDateChange(
-                                      date,
-                                      "dateOfMothEmergence"
-                                    )
-                                  }
-                                  peekNextMonth
-                                  showMonthDropdown
-                                  showYearDropdown
-                                  dropdownMode="select"
-                                  // minDate={new Date()}
-                                  dateFormat="dd/MM/yyyy"
-                                  className="form-control"
-                                  required
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                  {t("Date of moth emergence is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
-
-                          <Col lg="2">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="laidOnDate">
-                                {t("Laid On Date")}
-                                <span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <DatePicker
-                                  selected={data.laidOnDate}
-                                  onChange={(date) =>
-                                    handleDateChange(date, "laidOnDate")
-                                  }
-                                  peekNextMonth
-                                  showMonthDropdown
-                                  showYearDropdown
-                                  dropdownMode="select"
-                                  // maxDate={new Date()}
-                                  dateFormat="dd/MM/yyyy"
-                                  className="form-control"
-                                  required
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                  {t("Laid On Date is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
-
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="eggSheetSerialNumber">
-                                {t("Egg sheet serial number")}
-                                {/* <span className="text-danger">*</span> */}
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Control
-                                  id="eggSheetSerialNumber"
-                                  name="eggSheetSerialNumber"
-                                  value={data.eggSheetSerialNumber}
-                                  onChange={handleInputs}
-                                  type="text"
-                                  placeholder={t("Egg sheet serial number")}
-                                  // required
-                                />
-                                {/* <Form.Control.Feedback type="invalid">
-                                  Egg sheet serial number is required
-                                </Form.Control.Feedback> */}
-                              </div>
-                            </Form.Group>
-                          </Col>
 
                           <Col lg="4">
                             <Form.Group className="form-group mt-n3">
@@ -894,72 +868,6 @@ function PreparationofeggsDFLs() {
                             </Form.Group>
                           </Col>
 
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="numberOfPairs">
-                                {t("Number of pairs")}<span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Control
-                                  id="numberOfPairs"
-                                  name="numberOfPairs"
-                                  value={data.numberOfPairs}
-                                  onChange={handleInputs}
-                                  type="number"
-                                  placeholder={t("Number of pairs")}
-                                  required
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                  {t("Number of pairs is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
-
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="numberOfRejection">
-                                {t("Number of DFL's Rejection")}<span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Control
-                                  id="numberOfRejection"
-                                  name="numberOfRejection"
-                                  value={data.numberOfRejection}
-                                  onChange={handleInputs}
-                                  type="number"
-                                  placeholder={t("Number of DFL's Rejection")}
-                                  required
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                  {t("Number of DFL's Rejection is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
-
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="dflsObtained">
-                                {t("DFLs obtained")}<span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Control
-                                  id="dflsObtained"
-                                  name="dflsObtained"
-                                  value={data.dflsObtained}
-                                  onChange={handleInputs}
-                                  type="number"
-                                  placeholder={t("DFLs obtained")}
-                                  readOnly
-                                  required
-                                />
-                                <Form.Control.Feedback type="invalid">
-                                  {t("DFLs obtained is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
 
                           <Col lg="4">
                             <Form.Group className="form-group mt-n3">
@@ -1068,35 +976,6 @@ function PreparationofeggsDFLs() {
                             </Form.Group>
                           </Col> */}
 
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label>
-                              {t("Test results")}
-                                <span className="text-danger">*</span>
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Select
-                                  name="testResults"
-                                  value={data.testResults}
-                                  onChange={handleInputs}
-                                  required
-                                  isInvalid={
-                                    data.testResults === undefined ||
-                                    data.testResults === "0"
-                                  }
-                                >
-                                  <option value="">
-                                    {t("Select Test Results")}
-                                  </option>
-                                  <option value="Diseased">{t("Diseased")}</option>
-                                  <option value="Disease-Free">{t("Disease-Free")}</option>
-                                </Form.Select>
-                                <Form.Control.Feedback type="invalid">
-                                {t("Test Results is required")}
-                                </Form.Control.Feedback>
-                              </div>
-                            </Form.Group>
-                          </Col>
 
                           {/* <Col lg="4">
                             <Form.Group className="form-group mt-n3">
@@ -1128,28 +1007,6 @@ function PreparationofeggsDFLs() {
                             </Form.Group>
                           </Col> */}
 
-                          <Col lg="4">
-                            <Form.Group className="form-group mt-n3">
-                              <Form.Label htmlFor="additionalRemarks">
-                                {t("Additional remarks")}
-                                {/* <span className="text-danger">*</span> */}
-                              </Form.Label>
-                              <div className="form-control-wrap">
-                                <Form.Control
-                                  id="additionalRemarks"
-                                  name="additionalRemarks"
-                                  value={data.additionalRemarks}
-                                  onChange={handleInputs}
-                                  type="text"
-                                  placeholder={t("Additional remarks")}
-                                  // required
-                                />
-                                {/* <Form.Control.Feedback type="invalid">
-                                  Additional remarks is required
-                                </Form.Control.Feedback> */}
-                              </div>
-                            </Form.Group>
-                          </Col>
 
                           <Col lg="4">
                             <Form.Group className="form-group mt-n3">
@@ -1261,6 +1118,362 @@ function PreparationofeggsDFLs() {
                             </Form.Group>
                           </Col>
                         </Row>
+                      </Card.Body>
+                    </Card>
+
+                    <Card className="mb-4 sh-section-card">
+                      <Card.Header className="sh-section-header d-flex align-items-center justify-content-between">
+                        <span className="d-inline-flex align-items-center gap-2">
+                          <Icon name="layers" />
+                          <span>{t("Multiple DFL Details")}</span>
+                        </span>
+                        <Button type="button" variant="primary" size="sm" onClick={addDflBatch} className="d-inline-flex align-items-center gap-1">
+                          <Icon name="plus" />
+                          <span>{t("Add DFL Details")}</span>
+                        </Button>
+                      </Card.Header>
+                      <Card.Body>
+                        <div className="sh-dfl-batch">
+                          <div className="d-flex align-items-center justify-content-between mb-2">
+                            <strong>{t("DFL Details")} 1</strong>
+                          </div>
+                          <Row className="g-3">
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="dateOfMothEmergence">
+                                {t("Date of moth emergence")}
+                                <span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <DatePicker
+                                  selected={data.dateOfMothEmergence}
+                                  onChange={(date) =>
+                                    handleDateChange(
+                                      date,
+                                      "dateOfMothEmergence"
+                                    )
+                                  }
+                                  peekNextMonth
+                                  showMonthDropdown
+                                  showYearDropdown
+                                  dropdownMode="select"
+                                  // minDate={new Date()}
+                                  dateFormat="dd/MM/yyyy"
+                                  className="form-control"
+                                  required
+                                />
+                                <Form.Control.Feedback type="invalid">
+                                  {t("Date of moth emergence is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="laidOnDate">
+                                {t("Laid On Date")}
+                                <span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <DatePicker
+                                  selected={data.laidOnDate}
+                                  onChange={(date) =>
+                                    handleDateChange(date, "laidOnDate")
+                                  }
+                                  peekNextMonth
+                                  showMonthDropdown
+                                  showYearDropdown
+                                  dropdownMode="select"
+                                  // maxDate={new Date()}
+                                  dateFormat="dd/MM/yyyy"
+                                  className="form-control"
+                                  required
+                                />
+                                <Form.Control.Feedback type="invalid">
+                                  {t("Laid On Date is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="eggSheetSerialNumber">
+                                {t("Egg sheet serial number")}
+                                {/* <span className="text-danger">*</span> */}
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Control
+                                  id="eggSheetSerialNumber"
+                                  name="eggSheetSerialNumber"
+                                  value={data.eggSheetSerialNumber}
+                                  onChange={handleInputs}
+                                  type="text"
+                                  placeholder={t("Egg sheet serial number")}
+                                  // required
+                                />
+                                {/* <Form.Control.Feedback type="invalid">
+                                  Egg sheet serial number is required
+                                </Form.Control.Feedback> */}
+                              </div>
+                            </Form.Group>
+                          </Col>
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="numberOfPairs">
+                                {t("Number of pairs")}<span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Control
+                                  id="numberOfPairs"
+                                  name="numberOfPairs"
+                                  value={data.numberOfPairs}
+                                  onChange={handleInputs}
+                                  type="number"
+                                  placeholder={t("Number of pairs")}
+                                  required
+                                />
+                                <Form.Control.Feedback type="invalid">
+                                  {t("Number of pairs is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="numberOfRejection">
+                                {t("Number of DFL's Rejection")}<span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Control
+                                  id="numberOfRejection"
+                                  name="numberOfRejection"
+                                  value={data.numberOfRejection}
+                                  onChange={handleInputs}
+                                  type="number"
+                                  placeholder={t("Number of DFL's Rejection")}
+                                  required
+                                />
+                                <Form.Control.Feedback type="invalid">
+                                  {t("Number of DFL's Rejection is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="dflsObtained">
+                                {t("DFLs obtained")}<span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Control
+                                  id="dflsObtained"
+                                  name="dflsObtained"
+                                  value={data.dflsObtained}
+                                  onChange={handleInputs}
+                                  type="number"
+                                  placeholder={t("DFLs obtained")}
+                                  readOnly
+                                  required
+                                />
+                                <Form.Control.Feedback type="invalid">
+                                  {t("DFLs obtained is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label>
+                              {t("Test results")}
+                                <span className="text-danger">*</span>
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Select
+                                  name="testResults"
+                                  value={data.testResults}
+                                  onChange={handleInputs}
+                                  required
+                                  isInvalid={
+                                    data.testResults === undefined ||
+                                    data.testResults === "0"
+                                  }
+                                >
+                                  <option value="">
+                                    {t("Select Test Results")}
+                                  </option>
+                                  <option value="Diseased">{t("Diseased")}</option>
+                                  <option value="Disease-Free">{t("Disease-Free")}</option>
+                                </Form.Select>
+                                <Form.Control.Feedback type="invalid">
+                                {t("Test Results is required")}
+                                </Form.Control.Feedback>
+                              </div>
+                            </Form.Group>
+                          </Col>
+                          <Col lg="3" md="4">
+                            <Form.Group className="form-group">
+                              <Form.Label htmlFor="additionalRemarks">
+                                {t("Additional remarks")}
+                                {/* <span className="text-danger">*</span> */}
+                              </Form.Label>
+                              <div className="form-control-wrap">
+                                <Form.Control
+                                  id="additionalRemarks"
+                                  name="additionalRemarks"
+                                  value={data.additionalRemarks}
+                                  onChange={handleInputs}
+                                  type="text"
+                                  placeholder={t("Additional remarks")}
+                                  // required
+                                />
+                                {/* <Form.Control.Feedback type="invalid">
+                                  Additional remarks is required
+                                </Form.Control.Feedback> */}
+                              </div>
+                            </Form.Group>
+                          </Col>
+                          </Row>
+                        </div>
+                        {dflBatches.length === 0 ? (
+                          <div className="text-muted small">
+                            {t("If this lot has more DFL batches, click Add DFL Details to enter each batch here. They are saved together with this lot.")}
+                          </div>
+                        ) : (
+                          dflBatches.map((batch, index) => (
+                            <div key={index} className="sh-dfl-batch">
+                              <div className="d-flex align-items-center justify-content-between mb-2">
+                                <strong>{t("DFL Details")} {index + 2}</strong>
+                                <Button type="button" variant="outline-danger" size="sm" onClick={() => removeDflBatch(index)} className="d-inline-flex align-items-center gap-1">
+                                  <Icon name="trash" />
+                                  <span>{t("Remove")}</span>
+                                </Button>
+                              </div>
+                              <Row className="g-3">
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Date of moth emergence")}<span className="text-danger">*</span></Form.Label>
+                                <div className="form-control-wrap">
+                                  <DatePicker
+                                    selected={batch.dateOfMothEmergence}
+                                    onChange={(date) => handleBatchInput(index, "dateOfMothEmergence", date)}
+                                    peekNextMonth
+                                    showMonthDropdown
+                                    showYearDropdown
+                                    dropdownMode="select"
+                                    dateFormat="dd/MM/yyyy"
+                                    className="form-control"
+                                    required
+                                  />
+                                </div>
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Laid On Date")}<span className="text-danger">*</span></Form.Label>
+                                <div className="form-control-wrap">
+                                  <DatePicker
+                                    selected={batch.laidOnDate}
+                                    onChange={(date) => handleBatchInput(index, "laidOnDate", date)}
+                                    peekNextMonth
+                                    showMonthDropdown
+                                    showYearDropdown
+                                    dropdownMode="select"
+                                    dateFormat="dd/MM/yyyy"
+                                    className="form-control"
+                                    required
+                                  />
+                                </div>
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Egg sheet serial number")}</Form.Label>
+                                <Form.Control
+                                  type="text"
+                                  value={batch.eggSheetSerialNumber}
+                                  onChange={(e) => handleBatchInput(index, "eggSheetSerialNumber", e.target.value)}
+                                  placeholder={t("Egg sheet serial number")}
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Number of pairs")}<span className="text-danger">*</span></Form.Label>
+                                <Form.Control
+                                  type="number"
+                                  value={batch.numberOfPairs}
+                                  onChange={(e) => handleBatchInput(index, "numberOfPairs", e.target.value)}
+                                  placeholder={t("Number of pairs")}
+                                  required
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Number of DFL's Rejection")}<span className="text-danger">*</span></Form.Label>
+                                <Form.Control
+                                  type="number"
+                                  value={batch.numberOfRejection}
+                                  onChange={(e) => handleBatchInput(index, "numberOfRejection", e.target.value)}
+                                  placeholder={t("Number of DFL's Rejection")}
+                                  required
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("DFLs obtained")}<span className="text-danger">*</span></Form.Label>
+                                <Form.Control
+                                  type="number"
+                                  value={batch.dflsObtained}
+                                  onChange={(e) => handleBatchInput(index, "dflsObtained", e.target.value)}
+                                  placeholder={t("DFLs obtained")}
+                                  readOnly
+                                  required
+                                />
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Test results")}<span className="text-danger">*</span></Form.Label>
+                                <Form.Select
+                                  value={batch.testResults}
+                                  onChange={(e) => handleBatchInput(index, "testResults", e.target.value)}
+                                  required
+                                >
+                                  <option value="">{t("Select Test Results")}</option>
+                                  <option value="Diseased">{t("Diseased")}</option>
+                                  <option value="Disease-Free">{t("Disease-Free")}</option>
+                                </Form.Select>
+                              </Form.Group>
+                            </Col>
+                            <Col lg="3" md="4">
+                              <Form.Group className="form-group">
+                                <Form.Label>{t("Additional remarks")}</Form.Label>
+                                <Form.Control
+                                  type="text"
+                                  value={batch.additionalRemarks}
+                                  onChange={(e) => handleBatchInput(index, "additionalRemarks", e.target.value)}
+                                  placeholder={t("Additional remarks")}
+                                />
+                              </Form.Group>
+                            </Col>
+                              </Row>
+                            </div>
+                          ))
+                        )}
+                        <div className="sh-dfl-total mt-3">
+                          {t("Total DFLs obtained for this lot")}: <strong>{mainDfls + batchDflsTotal}</strong>
+                          {dflBatches.length > 0 && (
+                            <span className="text-muted ms-2">
+                              ({t("Main entry")} {mainDfls} + {t("Additional")} {batchDflsTotal})
+                            </span>
+                          )}
+                        </div>
                       </Card.Body>
                     </Card>
 
@@ -1429,6 +1642,19 @@ function PreparationofeggsDFLs() {
 }
 
 const preparationEggsDFLsFormStyles = `
+  .sh-dfl-batch {
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #fafbfd;
+  }
+  .sh-dfl-total {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eef5ff;
+    color: #1f3b63;
+  }
   .sh-page-header {
     padding: 20px 24px;
     background: linear-gradient(90deg, #1e67a8 0%, #2b7ac0 60%, #3b8dd6 100%);

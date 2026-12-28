@@ -2368,6 +2368,15 @@ function Router() {
             <Route path="grainage-p3-dfl-distribution-details-report" element={<GrainageP3DflDistributionDetailsReport />} />
             <Route path="grainage-p3-dfl-preparation-report" element={<GrainageP3DflPreparationReport />} />
             <Route path="grainage-p3-pupa-moth-exam-report" element={<GrainageP3PupaMothExamReport />} />
+            {/* P2 Grainage Report: the same 7 pages as P3 with tier="P2" (P2 grainages only).
+                key keeps P3 and P2 as separate instances when switching between them. */}
+            <Route path="grainage-p2-grainage-monthly-report" element={<GrainageP3GrainageMonthlyReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-lotwise-dfl-production-report" element={<GrainageP3LotwiseMonthlyReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-dfl-distribution-report" element={<GrainageP3DflDistributionReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-cocoon-supply-report" element={<GrainageP3CocoonSupplyReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-dfl-distribution-details-report" element={<GrainageP3DflDistributionDetailsReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-dfl-preparation-report" element={<GrainageP3DflPreparationReport key="p2" tier="P2" />} />
+            <Route path="grainage-p2-pupa-moth-exam-report" element={<GrainageP3PupaMothExamReport key="p2" tier="P2" />} />
             <Route path="grainage-p2-production-income-report" element={<GrainageP2ProductionIncomeReport />} />
             <Route path="grainage-p2-lotwise-monthly-report" element={<GrainageP2LotwiseMonthlyReport />} />
             <Route path="grainage-p2-weekly-production-report" element={<GrainageP2WeeklyProductionReport />} />

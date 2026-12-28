@@ -118,11 +118,11 @@ const VAL_KEYS = [
 function TscSeedCocoonReport() {
   const { t } = useTranslation();
 
-  const [filter, setFilter] = useState({ tscId: "", grainageId: "", financialYearMasterId: "", month: "" });
+  const [filter, setFilter] = useState({ tscId: "", marketId: "", financialYearMasterId: "", month: "" });
   const [fyStartYear, setFyStartYear] = useState(null);
 
   const [tscList,           setTscList]           = useState([]);
-  const [grainageList,      setGrainageList]      = useState([]);
+  const [marketList,        setMarketList]        = useState([]);
   const [financialYearList, setFinancialYearList] = useState([]);
 
   const [dataRows,           setDataRows]           = useState([]);
@@ -136,9 +136,9 @@ function TscSeedCocoonReport() {
       .then((r) => setTscList(r.data.content.tscMaster || []))
       .catch(() => setTscList([]));
 
-    api.get(baseURL + "grainageMaster/get-all")
-      .then((r) => setGrainageList(r.data.content.grainageMaster || []))
-      .catch(() => setGrainageList([]));
+    api.get(baseURL + "marketMaster/get-all")
+      .then((r) => setMarketList(r.data.content.marketMaster || []))
+      .catch(() => setMarketList([]));
 
     api.get(baseURL + "financialYearMaster/get-all")
       .then((r) => setFinancialYearList(r.data.content.financialYearMaster || []))
@@ -174,7 +174,7 @@ function TscSeedCocoonReport() {
 
   const validate = () => {
     if (!filter.tscId)                 return t("Please select a TSC.", { ns: "reports" });
-    if (!filter.grainageId)            return t("Please select a Grainage.", { ns: "reports" });
+    if (!filter.marketId)              return t("Please select a Market.", { ns: "reports" });
     if (!filter.financialYearMasterId) return t("Please select a Financial Year.", { ns: "reports" });
     if (!filter.month)                 return t("Please select a Month.", { ns: "reports" });
     if (!fyStartYear)                  return t("Could not determine the financial year start year.", { ns: "reports" });
@@ -200,7 +200,7 @@ function TscSeedCocoonReport() {
   const params = () => {
     const m = Number(filter.month);
     const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-    return { tscId: filter.tscId, grainageId: filter.grainageId, year, month: m };
+    return { tscId: filter.tscId, marketId: filter.marketId, year, month: m };
   };
 
   const handleView = async (e) => {
@@ -255,7 +255,7 @@ function TscSeedCocoonReport() {
       a.href = url;
       const m = Number(filter.month);
       const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-      a.download = `tsc_seed_cocoon_${filter.tscId}_${filter.grainageId}_${year}_${m}.xlsx`;
+      a.download = `tsc_seed_cocoon_${filter.tscId}_${filter.marketId}_${year}_${m}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -301,6 +301,11 @@ function TscSeedCocoonReport() {
       p2No:      numOrZero(achP2.cy_m_no),
     };
   }, [dataRows]);
+
+  const marketOptions = marketList.map((mk) => ({
+    value: String(mk.marketMasterId),
+    label: mk.marketMasterName,
+  }));
 
   return (
     <Layout title={t("TSC Seed Cocoon Production Report", { ns: "reports" })}>
@@ -376,33 +381,23 @@ function TscSeedCocoonReport() {
                   />
                 </Col>
                 <Col md={3}>
-                  <label style={lbl}>ಗ್ರೈನೇಜ್ (Grainage) <span style={{ color: "#e53e3e" }}>*</span></label>
+                  <label style={lbl}>ಮಾರುಕಟ್ಟೆ (Market) <span style={{ color: "#e53e3e" }}>*</span></label>
                   <ReactSelect
-                    options={grainageList.map((g) => ({
-                      value: String(g.grainageMasterId),
-                      label: g.grainageMasterName + (g.grainageType ? ` · ${g.grainageType}` : ""),
-                    }))}
-                    placeholder={t("— Search Grainage —", { ns: "reports" })}
+                    options={marketOptions}
+                    placeholder={t("— Search Market —", { ns: "reports" })}
                     isSearchable
                     isClearable
                     menuPlacement="auto"
                     menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                     menuPosition="fixed"
                     styles={tscSelectStyles}
-                    value={
-                      grainageList
-                        .map((g) => ({
-                          value: String(g.grainageMasterId),
-                          label: g.grainageMasterName + (g.grainageType ? ` · ${g.grainageType}` : ""),
-                        }))
-                        .find((o) => o.value === String(filter.grainageId)) || null
-                    }
+                    value={marketOptions.find((o) => o.value === String(filter.marketId)) || null}
                     onChange={(opt) => {
-                      setFilter((p) => ({ ...p, grainageId: opt?.value || "" }));
+                      setFilter((p) => ({ ...p, marketId: opt?.value || "" }));
                       setHasReport(false);
                       setDataRows([]);
                     }}
-                    noOptionsMessage={() => t("No grainage found", { ns: "reports" })}
+                    noOptionsMessage={() => t("No market found", { ns: "reports" })}
                   />
                 </Col>
                 <Col md={2}>

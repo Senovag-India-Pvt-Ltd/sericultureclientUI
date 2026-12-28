@@ -114,11 +114,11 @@ const VAL_KEYS = ["t_w1", "t_w2", "t_w3", "t_w4", "t_tot",
 function TscChawkiCocoonWeeklyReport() {
   const { t } = useTranslation();
 
-  const [filter, setFilter] = useState({ tscId: "", grainageId: "", financialYearMasterId: "", month: "" });
+  const [filter, setFilter] = useState({ tscId: "", marketId: "", financialYearMasterId: "", month: "" });
   const [fyStartYear, setFyStartYear] = useState(null);
 
   const [tscList,           setTscList]           = useState([]);
-  const [grainageList,      setGrainageList]      = useState([]);
+  const [marketList,        setMarketList]        = useState([]);
   const [financialYearList, setFinancialYearList] = useState([]);
 
   const [dataRows,           setDataRows]           = useState([]);
@@ -132,9 +132,9 @@ function TscChawkiCocoonWeeklyReport() {
       .then((r) => setTscList(r.data.content.tscMaster || []))
       .catch(() => setTscList([]));
 
-    api.get(baseURL + "grainageMaster/get-all")
-      .then((r) => setGrainageList(r.data.content.grainageMaster || []))
-      .catch(() => setGrainageList([]));
+    api.get(baseURL + "marketMaster/get-all")
+      .then((r) => setMarketList(r.data.content.marketMaster || []))
+      .catch(() => setMarketList([]));
 
     api.get(baseURL + "financialYearMaster/get-all")
       .then((r) => setFinancialYearList(r.data.content.financialYearMaster || []))
@@ -170,7 +170,7 @@ function TscChawkiCocoonWeeklyReport() {
 
   const validate = () => {
     if (!filter.tscId)                 return t("Please select a TSC.", { ns: "reports" });
-    if (!filter.grainageId)            return t("Please select a Grainage.", { ns: "reports" });
+    if (!filter.marketId)              return t("Please select a Market.", { ns: "reports" });
     if (!filter.financialYearMasterId) return t("Please select a Financial Year.", { ns: "reports" });
     if (!filter.month)                 return t("Please select a Month.", { ns: "reports" });
     if (!fyStartYear)                  return t("Could not determine the financial year start year.", { ns: "reports" });
@@ -196,7 +196,7 @@ function TscChawkiCocoonWeeklyReport() {
   const params = () => {
     const m = Number(filter.month);
     const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-    return { tscId: filter.tscId, grainageId: filter.grainageId, year, month: m };
+    return { tscId: filter.tscId, marketId: filter.marketId, year, month: m };
   };
 
   const handleView = async (e) => {
@@ -251,7 +251,7 @@ function TscChawkiCocoonWeeklyReport() {
       a.href = url;
       const m = Number(filter.month);
       const year = m >= 4 ? fyStartYear : fyStartYear + 1;
-      a.download = `tsc_chawki_cocoon_weekly_${filter.tscId}_${filter.grainageId}_${year}_${m}.xlsx`;
+      a.download = `tsc_chawki_cocoon_weekly_${filter.tscId}_${filter.marketId}_${year}_${m}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -262,13 +262,13 @@ function TscChawkiCocoonWeeklyReport() {
   };
 
   const selectedTsc = tscList.find((g) => String(g.tscMasterId) === String(filter.tscId));
-  const selectedGrainage = grainageList.find((g) => String(g.grainageMasterId) === String(filter.grainageId));
+  const selectedMarket = marketList.find((mk) => String(mk.marketMasterId) === String(filter.marketId));
   const monthNum   = Number(filter.month);
   const monthKn    = MONTH_KN[monthNum] || "";
   const monthLabel = MONTHS.find((m) => String(m.value) === String(filter.month))?.label || "";
   const monthYear  = monthNum >= 4 ? fyStartYear : (fyStartYear ? fyStartYear + 1 : null);
   const tscDisplay = selectedTsc?.nameInKannada || selectedTsc?.name || "—";
-  const grainageDisplay = selectedGrainage?.grainageMasterName || "—";
+  const marketDisplay = selectedMarket?.marketMasterName || "—";
   const fyLabel = fyStartYear ? `${fyStartYear}-${String(fyStartYear + 1).slice(-2)}` : "";
 
   // Group by serial_number; first row of each group gets the description rowSpan
@@ -303,6 +303,11 @@ function TscChawkiCocoonWeeklyReport() {
       nextTgt:   numOrZero(nextChawki.t_tot),
     };
   }, [dataRows]);
+
+  const marketOptions = marketList.map((mk) => ({
+    value: String(mk.marketMasterId),
+    label: mk.marketMasterName,
+  }));
 
   return (
     <Layout title={t("TSC Chawki & Cocoon Weekly Programme Report", { ns: "reports" })}>
@@ -378,33 +383,23 @@ function TscChawkiCocoonWeeklyReport() {
                   />
                 </Col>
                 <Col md={3}>
-                  <label style={lbl}>{t("Grainage")} <span style={{ color: "#e53e3e" }}>*</span></label>
+                  <label style={lbl}>{t("Market")} <span style={{ color: "#e53e3e" }}>*</span></label>
                   <ReactSelect
-                    options={grainageList.map((g) => ({
-                      value: String(g.grainageMasterId),
-                      label: g.grainageMasterName + (g.grainageType ? ` · ${g.grainageType}` : ""),
-                    }))}
-                    placeholder={`— ${t("Search Grainage", { ns: "reports" })} —`}
+                    options={marketOptions}
+                    placeholder={t("— Search Market —", { ns: "reports" })}
                     isSearchable
                     isClearable
                     menuPlacement="auto"
                     menuPortalTarget={typeof document !== "undefined" ? document.body : null}
                     menuPosition="fixed"
                     styles={tscSelectStyles}
-                    value={
-                      grainageList
-                        .map((g) => ({
-                          value: String(g.grainageMasterId),
-                          label: g.grainageMasterName + (g.grainageType ? ` · ${g.grainageType}` : ""),
-                        }))
-                        .find((o) => o.value === String(filter.grainageId)) || null
-                    }
+                    value={marketOptions.find((o) => o.value === String(filter.marketId)) || null}
                     onChange={(opt) => {
-                      setFilter((p) => ({ ...p, grainageId: opt?.value || "" }));
+                      setFilter((p) => ({ ...p, marketId: opt?.value || "" }));
                       setHasReport(false);
                       setDataRows([]);
                     }}
-                    noOptionsMessage={() => t("No Grainage found", { ns: "reports" })}
+                    noOptionsMessage={() => t("No market found", { ns: "reports" })}
                   />
                 </Col>
                 <Col md={2}>
@@ -453,8 +448,8 @@ function TscChawkiCocoonWeeklyReport() {
                 <span style={{ fontSize: "13.5px", color: "#1a202c", fontWeight: 700, marginTop: "2px" }}>{tscDisplay}</span>
               </div>
               <div style={{ background: "linear-gradient(135deg,#cffafe,#ecfeff)", border: "1.5px solid #67e8f9", borderRadius: "12px", padding: "10px 18px", display: "flex", flexDirection: "column", minWidth: "180px" }}>
-                <span style={{ fontSize: "11px", color: "#0e7490", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em" }}>Grainage</span>
-                <span style={{ fontSize: "13.5px", color: "#1a202c", fontWeight: 700, marginTop: "2px" }}>{grainageDisplay}</span>
+                <span style={{ fontSize: "11px", color: "#0e7490", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em" }}>{t("Market", { ns: "reports" })}</span>
+                <span style={{ fontSize: "13.5px", color: "#1a202c", fontWeight: 700, marginTop: "2px" }}>{marketDisplay}</span>
               </div>
               <div style={{ background: "linear-gradient(135deg,#fef3c7,#fef9ec)", border: "1.5px solid #fcd34d", borderRadius: "12px", padding: "10px 18px", display: "flex", flexDirection: "column", minWidth: "150px" }}>
                 <span style={{ fontSize: "11px", color: "#92400e", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".07em" }}>Period</span>
@@ -694,7 +689,7 @@ function TscChawkiCocoonWeeklyReport() {
               {/* Action footer */}
               <div style={{ background: "linear-gradient(135deg,#ecfdf5,#eef2ff)", padding: "12px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", borderTop: "1.5px solid #c7d2fe" }}>
                 <span style={{ fontSize: "12px", color: "#4338ca", fontWeight: 600 }}>
-                  {tscDisplay} · {grainageDisplay} — {monthLabel} {monthKn} {monthYear}
+                  {tscDisplay} · {marketDisplay} — {monthLabel} {monthKn} {monthYear}
                   &nbsp;·&nbsp; ಚಾಕಿ &amp; ಗೂಡು ವಾರಗಳವಾರು
                 </span>
                 <div className="d-flex gap-2 flex-wrap">

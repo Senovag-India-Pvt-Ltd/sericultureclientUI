@@ -13,6 +13,7 @@ import { Icon, Select } from "../../components";
 import { useTranslation } from "react-i18next";
 
 import api from "../../../src/services/auth/api";
+import { getFarmLotDefaults, toLocalDate, asField } from "../../services/lotDefaults";
 
 const baseURL = process.env.REACT_APP_API_BASE_URL_GARDEN_MANAGEMENT;
 const baseURL2 = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
@@ -53,9 +54,50 @@ function SupplyofCocoonstoGrainage() {
     value = e.target.value;
     setData({ ...data, [name]: value });
 
-    if(name=== "lotNumber"){
-      getRearingList(value);
+    if (name === "lotNumber") {
+      applyLotDefaults(value);
     }
+  };
+
+  // After a Lot Number is chosen, pre-fill Line Details, Screening Batch No,
+  // Generation Number, Crop Number and Spun-on dates from the farm's own records
+  // for that lot (receipt / screening batch / rearing). All stay editable.
+  const [lotInfo, setLotInfo] = useState({ status: "", lot: "" });
+  const pick = (v, fallback) =>
+    v === null || v === undefined || v === "" ? fallback : v;
+
+  const applyLotDefaults = (lotNumber) => {
+    if (!lotNumber) {
+      setLotInfo({ status: "", lot: "" });
+      return;
+    }
+    setLotInfo({ status: "loading", lot: lotNumber });
+    getFarmLotDefaults(lotNumber)
+      .then((d) => {
+        // ignore a late answer for a lot that is no longer selected
+        setLotInfo((cur) =>
+          cur.lot !== lotNumber ? cur : { status: d ? "filled" : "none", lot: lotNumber }
+        );
+        if (!d) return;
+        setData((prev) =>
+          prev.lotNumber !== lotNumber
+            ? prev
+            : {
+                ...prev,
+                lineYear: pick(asField(d.lineNameId), prev.lineYear),
+                generationNumberId: pick(asField(d.generationNumberId), prev.generationNumberId),
+                screeningBatchNo: pick(asField(d.screeningBatchNo), prev.screeningBatchNo),
+                cropNumber: pick(asField(d.cropNumber), prev.cropNumber),
+                spunOnDate: pick(toLocalDate(d.spunOnDate), prev.spunOnDate),
+                spunOnToDate: pick(toLocalDate(d.spunOnToDate), prev.spunOnToDate),
+              }
+        );
+      })
+      .catch(() => {
+        setLotInfo((cur) =>
+          cur.lot !== lotNumber ? cur : { status: "none", lot: lotNumber }
+        );
+      });
   };
 
   const _header = {
@@ -88,12 +130,15 @@ function SupplyofCocoonstoGrainage() {
     const formattedSpunDate = formatDate(data.spunOnDate);
     const formattedDateOfSupply = formatDate(data.dateOfSupply);
     const formattedDateOfDispatch = formatDate(data.dispatchDate);
+    const formattedSpunOnToDate =
+      data.spunOnToDate instanceof Date ? formatDate(data.spunOnToDate) : data.spunOnToDate;
 
     const payload = {
       ...data,
       spunOnDate: formattedSpunDate,
       dateOfSupply: formattedDateOfSupply,
       dispatchDate: formattedDateOfDispatch,
+      spunOnToDate: formattedSpunOnToDate,
     };
       api
         .post(baseURL + `supply-cocoons/add-info`, payload)
@@ -118,6 +163,7 @@ function SupplyofCocoonstoGrainage() {
               cropNumber: "",
               rate: "",
             });
+            setLotInfo({ status: "", lot: "" });
             setValidated(false);
           }
         })
@@ -147,20 +193,8 @@ function SupplyofCocoonstoGrainage() {
       cropNumber: "",
       rate: "",
     });
-    // setLot({
-    //   lotNumber: "",
-    //   raceName: "",
-    //   generationDetails: "",
-    //   laidOnDate: "",
-    // });
+    setLotInfo({ status: "", lot: "" });
   };
-
-  const [lot ,setLot] = useState({
-    lotNumber: "",
-    raceName: "",
-    generationDetails: "",
-    laidOnDate: "",
-  })
 
   // To Get Lot Number
   const [lotNumberListData, setLotNumberListData] = useState([]);
@@ -180,18 +214,6 @@ function SupplyofCocoonstoGrainage() {
     getLotNumberList();
   }, []);
 
-  const getRearingList = (_id) => {
-    const response = api
-      .get(baseURL + `lot-number-master/get-lot-after-rearing-by-id/${_id}`)
-      .then((response) => {
-        if (response.data) {
-          setLot(response.data);
-          
-        }
-      })
-      .catch((err) => {
-      });
-  };
  
   // to get Grainage
   const [grainageListData, setGrainageListData] = useState([]);
@@ -572,6 +594,21 @@ function SupplyofCocoonstoGrainage() {
                         <Form.Control.Feedback type="invalid">
                           {t("Lot Number is required")}
                         </Form.Control.Feedback>
+                        {lotInfo.status === "loading" && (
+                          <small className="text-muted d-block mt-1">
+                            {t("Fetching lot details...")}
+                          </small>
+                        )}
+                        {lotInfo.status === "filled" && (
+                          <small className="text-success d-block mt-1">
+                            {t("Line details, screening batch and generation number filled from this lot (you can change them)")}
+                          </small>
+                        )}
+                        {lotInfo.status === "none" && (
+                          <small className="text-warning d-block mt-1">
+                            {t("No earlier details found for this lot. Please enter them.")}
+                          </small>
+                        )}
                       </div>
                     </Col>
                   </Form.Group>

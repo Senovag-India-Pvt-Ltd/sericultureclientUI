@@ -624,6 +624,13 @@ function Menu() {
     Reports_Format_Reports_Mysore_Grainage_P3_Dfl_Distribution_Details_Report: false,
     Reports_Format_Reports_Mysore_Grainage_P3_Dfl_Preparation_Report: false,
     Reports_Format_Reports_Mysore_Grainage_P3_Pupa_Moth_Exam_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Grainage_Monthly_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Lotwise_Dfl_Production_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Cocoon_Supply_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Details_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Preparation_Report: false,
+    Reports_Format_Reports_Mysore_Grainage_P2G_Pupa_Moth_Exam_Report: false,
     Reports_Format_Reports_Mysore_Farm_Form27b_Report: false,
     Reports_Format_Reports_Mysore_Farm_Mulberry_Garden_Report: false,
     Reports_Format_Reports_Mysore_Farm_Chaki_Center_Report: false,
@@ -716,6 +723,7 @@ function Menu() {
     Reports_Format_Reports_Mysore_Group_P4_BSF_Kunigal_Report: false,
     Reports_Format_Reports_Mysore_Group_P4_Bilidevalaya_Farm_Report: false,
     Reports_Format_Reports_Mysore_Group_P3_Grainage_Report: false,
+    Reports_Format_Reports_Mysore_Group_P2_Grainage_Report: false,
     Reports_Format_Reports_Mysore_Group_P3_Farms_MSC_Seed_Area_Reports: false,
     Reports_Format_Reports_Mysore_Group_P2_Grainage_Bilidevalaya: false,
     Reports_Format_Reports_Mysore_Group_ADS_Reports: false,
@@ -2004,6 +2012,21 @@ function Menu() {
         Reports_Format_Reports_Mysore_Grainage_P3_Dfl_Distribution_Details_Report: true,
         Reports_Format_Reports_Mysore_Grainage_P3_Dfl_Preparation_Report: true,
         Reports_Format_Reports_Mysore_Grainage_P3_Pupa_Moth_Exam_Report: true,
+      }));
+    }
+
+    // P2 Grainage Report: the 7 P3 grainage reports for P2 grainages (tier="P2").
+    if (data.includes("Reports_Format_Reports_Mysore_Group_P2_Grainage_Report")) {
+      setShowMenu((prevMenu) => ({
+        ...prevMenu,
+        Reports_Format_Reports_Mysore_Group_P2_Grainage_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Grainage_Monthly_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Lotwise_Dfl_Production_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Cocoon_Supply_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Details_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Preparation_Report: true,
+        Reports_Format_Reports_Mysore_Grainage_P2G_Pupa_Moth_Exam_Report: true,
       }));
     }
 
@@ -7543,6 +7566,75 @@ function Menu() {
                           </MenuSub>
                         </MenuItem>
 ) : null}
+
+                        {(showMenu.Reports_Format_Reports_Mysore_Group_P2_Grainage_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Grainage_Monthly_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Lotwise_Dfl_Production_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Cocoon_Supply_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Details_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Preparation_Report || showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Pupa_Moth_Exam_Report) ? (
+<MenuItem sub>
+                          <MenuItemLink
+                            text={t("P2 Grainage Report", { ns: "reports" })}
+                            onClick={menuToggle}
+                            onMouseEnter={menuHover}
+                            sub
+                          />
+                          <MenuSub>
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Grainage_Monthly_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 Grainage Monthly Progress Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-grainage-monthly-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Lotwise_Dfl_Production_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 Lotwise Monthly DFL Production Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-lotwise-dfl-production-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 DFL Distribution Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-dfl-distribution-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Cocoon_Supply_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 Cocoon Supply Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-cocoon-supply-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Distribution_Details_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 DFL Distribution Details Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-dfl-distribution-details-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Dfl_Preparation_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 DFL Preparation Programme Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-dfl-preparation-report"
+                              />
+                            </MenuItem>
+) : null}
+                            {showMenu.Reports_Format_Reports_Mysore_Grainage_P2G_Pupa_Moth_Exam_Report ? (
+<MenuItem>
+                              <MenuItemLink
+                                text={t("P2 Pupa & Moth Examination Report", { ns: "reports" })}
+                                to="/seriui/grainage-p2-pupa-moth-exam-report"
+                              />
+                            </MenuItem>
+) : null}
+                          </MenuSub>
+                        </MenuItem>
+) : null}
                         {(showMenu.Reports_Format_Reports_Mysore_Group_P3_Farms_MSC_Seed_Area_Reports || showMenu.Reports_Format_Reports_Mysore_Farm_Form27b_Report || showMenu.Reports_Format_Reports_Mysore_Farm_Mulberry_Garden_Report || showMenu.Reports_Format_Reports_Mysore_Farm_Chaki_Center_Report || showMenu.Reports_Format_Reports_Mysore_Farm_Weather_Report || showMenu.Reports_Format_Reports_Mysore_Farm_Future_Chawki_Plan_Report) ? (
 <MenuItem sub>
                           <MenuItemLink
@@ -7573,7 +7665,7 @@ function Menu() {
                             {showMenu.Reports_Format_Reports_Mysore_Farm_Chaki_Center_Report ? (
 <MenuItem>
                               <MenuItemLink
-                                text={t("Farm Chaki Center Monthly Report", { ns: "reports" })}
+                                text={t("Farm Krishi Kshetra Monthly Report", { ns: "reports" })}
                                 to="/seriui/farm-chaki-center-report"
                               />
                             </MenuItem>

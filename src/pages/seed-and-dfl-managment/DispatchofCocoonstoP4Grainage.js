@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
 import api from "../../../src/services/auth/api";
+import { getFarmLotDefaults, toLocalDate, asField } from "../../services/lotDefaults";
 import DatePicker from "react-datepicker";
 import { Icon } from "../../components";
 import { useTranslation } from "react-i18next";
@@ -45,6 +46,50 @@ function DispatchofCocoonstoP4Grainage() {
     name = e.target.name;
     value = e.target.value;
     setData({ ...data, [name]: value });
+    if (name === "lotNumber") {
+      applyLotDefaults(value);
+    }
+  };
+
+  // After a Lot Number is chosen, pre-fill Line Details, Screening Batch No,
+  // Generation Number, Crop Number and Spun-on dates from the farm's own records
+  // for that lot (receipt / screening batch / rearing). All stay editable.
+  const [lotInfo, setLotInfo] = useState({ status: "", lot: "" });
+  const pick = (v, fallback) =>
+    v === null || v === undefined || v === "" ? fallback : v;
+
+  const applyLotDefaults = (lotNumber) => {
+    if (!lotNumber) {
+      setLotInfo({ status: "", lot: "" });
+      return;
+    }
+    setLotInfo({ status: "loading", lot: lotNumber });
+    getFarmLotDefaults(lotNumber)
+      .then((d) => {
+        // ignore a late answer for a lot that is no longer selected
+        setLotInfo((cur) =>
+          cur.lot !== lotNumber ? cur : { status: d ? "filled" : "none", lot: lotNumber }
+        );
+        if (!d) return;
+        setData((prev) =>
+          prev.lotNumber !== lotNumber
+            ? prev
+            : {
+                ...prev,
+                lineYear: pick(asField(d.lineNameId), prev.lineYear),
+                generationNumberId: pick(asField(d.generationNumberId), prev.generationNumberId),
+                screeningBatchNo: pick(asField(d.screeningBatchNo), prev.screeningBatchNo),
+                cropNumber: pick(asField(d.cropNumber), prev.cropNumber),
+                spunOnDate: pick(toLocalDate(d.spunOnDate), prev.spunOnDate),
+                spunOnToDate: pick(toLocalDate(d.spunOnToDate), prev.spunOnToDate),
+              }
+        );
+      })
+      .catch(() => {
+        setLotInfo((cur) =>
+          cur.lot !== lotNumber ? cur : { status: "none", lot: lotNumber }
+        );
+      });
   };
   // const handleDateChange = (newDate) => {
   //   setData({ ...data, applicationDate: newDate });
@@ -132,7 +177,10 @@ function DispatchofCocoonstoP4Grainage() {
       spunOnToDate: "",
       marketId: "",
       numberOfCocoonsDispatchedMarket: "",
+      cropNumber: "",
+      cocoonSuppliedInKg: "",
     });
+    setLotInfo({ status: "", lot: "" });
   };
 
   const handleDateChange = (date, type) => {
@@ -543,6 +591,21 @@ function DispatchofCocoonstoP4Grainage() {
                         <Form.Control.Feedback type="invalid">
                         {t("Lot Number is required")}
                       </Form.Control.Feedback>
+                        {lotInfo.status === "loading" && (
+                          <small className="text-muted d-block mt-1">
+                            {t("Fetching lot details...")}
+                          </small>
+                        )}
+                        {lotInfo.status === "filled" && (
+                          <small className="text-success d-block mt-1">
+                            {t("Line details, screening batch and generation number filled from this lot (you can change them)")}
+                          </small>
+                        )}
+                        {lotInfo.status === "none" && (
+                          <small className="text-warning d-block mt-1">
+                            {t("No earlier details found for this lot. Please enter them.")}
+                          </small>
+                        )}
                       </div>
                     </Col>
                   </Form.Group>
