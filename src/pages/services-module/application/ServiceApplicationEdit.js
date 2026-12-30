@@ -20,6 +20,7 @@ import {
   getMonthPeriodByValue,
   parseMonthYear,
   isMonthlyPaymentFrequency,
+  sortFinancialYearsDesc,
 } from "../../../utilities/monthlyFrequency";
 
 const baseURLMasterData = process.env.REACT_APP_API_BASE_URL_MASTER_DATA;
@@ -1066,7 +1067,7 @@ const[applicationFormId ,setApplicationFormId] = useState ("");
     const response = api
       .get(baseURLMasterData + `financialYearMaster/get-all`)
       .then((response) => {
-        setFinancialyearListData(response.data.content.financialYearMaster);
+        setFinancialyearListData(sortFinancialYearsDesc(response.data.content.financialYearMaster));
       })
       .catch((err) => {
         setFinancialyearListData([]);

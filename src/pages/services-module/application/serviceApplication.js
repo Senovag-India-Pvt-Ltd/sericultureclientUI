@@ -19,6 +19,7 @@ import {
   getFinancialYearMonths,
   getMonthPeriodByValue,
   isMonthlyPaymentFrequency,
+  sortFinancialYearsDesc,
 } from "../../../utilities/monthlyFrequency";
 
 
@@ -1420,7 +1421,7 @@ if (
       api
         .get(baseURLMasterData + `financialYearMaster/get-all`)
         .then((response) => {
-          setFinancialyearListData(response.data.content.financialYearMaster);
+          setFinancialyearListData(sortFinancialYearsDesc(response.data.content.financialYearMaster));
         })
         .catch((err) => {
           setFinancialyearListData([]);

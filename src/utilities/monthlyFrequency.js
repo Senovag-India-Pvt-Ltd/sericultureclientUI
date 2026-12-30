@@ -30,6 +30,14 @@ export const getFinancialYearStartYear = (financialYearStr) => {
   return match ? parseInt(match[1], 10) : null;
 };
 
+// Copy of a financialYearMaster list, latest year first (2026-2027, 2025-2026, ...).
+export const sortFinancialYearsDesc = (list) =>
+  [...(list || [])].sort(
+    (a, b) =>
+      (getFinancialYearStartYear(b.financialYear) || 0) -
+      (getFinancialYearStartYear(a.financialYear) || 0)
+  );
+
 // Build the ordered month list for a financial year (April of startYear .. March of
 // startYear + 1). Returns [{ value, label, monthIndex, year }] where:
 //   value     -> stored form, e.g. "APRIL 2026"
